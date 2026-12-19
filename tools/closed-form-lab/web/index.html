@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GCBoDowz5TZ8tHgqUxIuAQT5IXc82/DMzl95vz0JvCg='; style-src 'sha256-q2djKMGqlRCvkUwumvoK4wwCRIiagBeqjJTkj0EQXtM='; base-uri 'none'; form-action 'none'">
+<title>Closed-Form Lab · SG Rattle Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#10141e;--panel:#181f2d;--panel-2:#111925;--line:#343f53;--text:#eff3fb;--muted:#a9b7ce;--sky:#a9d2ff;--mint:#a5e5cd;--warn:#ffcb9d;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:2.25rem 1.1rem 4rem}
+header{padding:1.5rem 0 2rem;border-bottom:1px solid var(--line)} h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.7rem,8vw,5rem);line-height:.98;letter-spacing:-.066em;font-weight:720}
+header p{margin-top:1.15rem;color:var(--muted);max-width:51ch;font-size:1.08rem}
+.context{color:var(--sky);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase}
+h2{font-size:1.25rem;letter-spacing:-.018em}.workbench{display:grid;grid-template-columns: .92fr 1.08fr;gap:1rem;margin-top:1.65rem;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:1.25rem;min-width:0}
+.panel .subtitle{color:var(--muted);font-size:.9rem;margin:.3rem 0 1.1rem}
+.control-head{display:flex;justify-content:space-between;align-items:center;gap:.75rem}label{font-weight:670}
+input,textarea,button,select{font:inherit}select,textarea{color:var(--text);background:var(--panel-2);border:1px solid #58667d;border-radius:9px}
+select{max-width:100%;padding:.38rem}.input-columns{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+textarea{display:block;width:100%;min-height:12rem;resize:vertical;font:1rem/1.55 ui-monospace,monospace;padding:.65rem .65rem;margin:.4rem 0}
+button{cursor:pointer;color:#10141e;background:var(--sky);font-weight:750;border:0;border-radius:9px;padding:.63rem 1rem}
+button:hover{background:#c5e2ff}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+small{color:var(--muted);display:block}.actions{display:flex;align-items:center;gap:.75rem;margin-top:1rem}.actions small{font-size:.77rem}
+.status{min-height:1.55rem;padding-top:.4rem;color:var(--warn);font-size:.9rem}.formula{margin:.55rem 0 .7rem;padding:.85rem;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font:1.18rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--sky)}
+.verdict{padding:.6rem .72rem;background:#151f28;border-inline-start:3px solid var(--mint);color:var(--mint);border-radius:6px;font-size:.88rem;overflow-wrap:anywhere}
+.verdict[data-kind="warn"]{color:var(--warn);border-color:var(--warn);background:#2a211d}
+.scroll{overflow:auto;max-height:25rem;margin:.85rem 0 0}
+table{border-collapse:collapse;width:100%;font: .85rem/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums}th,td{padding:.45rem .43rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+thead{position:sticky;top:0;background:var(--panel)}tbody tr[data-miss="true"]{color:var(--warn)}td:first-child{font: 750 .7rem/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.note{border-top:1px solid var(--line);margin-top:1.3rem;padding-top:1rem;color:var(--muted);font-size:.9rem;max-width:76ch}
+@media(max-width:740px){main{padding:1.2rem .8rem 2.5rem}.workbench{grid-template-columns:1fr}.panel{padding:1rem}.control-head{align-items:flex-start}textarea{min-height:9rem}}
+</style>
+</head>
+<body>
+<main>
+ <header><h1>Closed-Form Lab</h1><p>Fit an arithmetic or quadratic rule to sample values. Then test it on points the fit never saw.</p></header>
+ <div class="workbench">
+  <section class="panel" aria-labelledby="input-title">
+   <div class="control-head"><h2 id="input-title">Sample points</h2><label for="demo"><small>Load example</small><select id="demo"><option value="quadratic">Triangular numbers</option><option value="counter">Counterexample</option><option value="sparse">Sparse arithmetic</option><option value="blank">Clear both panels</option></select></label></div>
+   <p class="subtitle">One <code>n, value</code> pair per line. Use integer <code>n</code> and integer or fractional values.</p>
+   <form id="lab">
+    <div class="input-columns">
+     <div><label for="training">Training values</label><textarea id="training" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="15000"></textarea><small>Used to fit the candidate.</small></div>
+     <div><label for="holdout">Holdout values</label><textarea id="holdout" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="15000"></textarea><small>Only checked after fitting.</small></div>
+    </div>
+    <div class="actions"><button type="submit">Fit &amp; test rule</button><small>Runs entirely on this device.</small></div>
+   </form>
+   <p class="status" id="error" role="alert"></p>
+  </section>
+  <section class="panel" aria-labelledby="report-title">
+   <h2 id="report-title">Candidate &amp; checks</h2>
+   <p id="fit" class="subtitle">The simplest exact fit among degree 0, 1 and 2.</p>
+   <p id="formula" class="formula" aria-live="polite">No candidate yet</p>
+   <p id="verdict" class="verdict" aria-live="polite">Enter training values to begin.</p>
+   <div id="checks" class="scroll" tabindex="0" aria-label="Training and holdout check results" hidden>
+    <table><thead><tr><th scope="col">Set</th><th scope="col">n</th><th scope="col">Observed</th><th scope="col">Candidate</th><th scope="col">Check</th></tr></thead><tbody id="rows"></tbody></table>
+   </div>
+   <p class="note">Passing every row is evidence, not proof. A mismatch disproves this candidate for your data; it does not rule out a different formula. No formula here is certified as valid for every input.</p>
+  </section>
+ </div>
+</main>
+<script>
+'use strict';
+const I = n => [n,1n];
+const zero = () => I(0n);
+function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;}
+function R(a,b){if(b===0n)throw new Error('Denominator may not be zero.');if(b<0n){a=-a;b=-b;}const g=gcd(a,b);return [a/g,b/g];}
+const add=(x,y)=>R(x[0]*y[1]+y[0]*x[1],x[1]*y[1]);
+const sub=(x,y)=>R(x[0]*y[1]-y[0]*x[1],x[1]*y[1]);
+const mul=(x,y)=>R(x[0]*y[0],x[1]*y[1]);
+const div=(x,y)=>R(x[0]*y[1],x[1]*y[0]);
+const eq=(x,y)=>x[0]===y[0]&&x[1]===y[1];
+const fmt=x=>x[1]===1n?String(x[0]):x[0]+'/'+x[1];
+const evaluation=(p,n)=>add(mul(add(mul(p[2],I(n)),p[1]),I(n)),p[0]);
+function parse(s,label){
+  if(s.length>15000)throw new Error(label+' is too long.');
+  const out=[],seen=new Set();
+  const lines=s.split(/\r?\n/);
+  for(let i=0;i<lines.length;i++){
+    const q=lines[i].trim();
+    if(!q)continue;
+    if(out.length>=100)throw new Error(label+' has more than 100 sample points.');
+    const m=/^([+-]?\d{1,40})(?:\s*,\s*|\s+)([+-]?\d{1,40})(?:\s*\/\s*([+-]?\d{1,40}))?$/.exec(q);
+    if(!m)throw new Error(label+' line '+(i+1)+': enter n, value using integers or a fraction.');
+    const n=BigInt(m[1]),d=BigInt(m[3]??'1');
+    if(d===0n)throw new Error(label+' line '+(i+1)+': denominator may not be zero.');
+    if(seen.has(n))throw new Error(label+' repeats n = '+n+'.');
+    seen.add(n);out.push({n,y:R(BigInt(m[2]),d)});
+  }
+  return out;
+}
+function interpolate(points){
+  // Newton divided differences; coefficient order constant, n, n².
+  const [p,q,r]=points;const f=p.y;
+  if(!q)return [f,zero(),zero()];
+  const d1=div(sub(q.y,f),I(q.n-p.n));
+  let d2=zero();
+  if(r)d2=div(sub(div(sub(r.y,q.y),I(r.n-q.n)),d1),I(r.n-p.n));
+  return [add(sub(f,mul(d1,I(p.n))),mul(d2,I(p.n*q.n))),
+    sub(d1,mul(d2,I(p.n+q.n))),d2];
+}
+function fit(points){
+  for(let degree=0;degree<=2 && degree<points.length;degree++){
+    const coeff=interpolate(points.slice(0,degree+1));
+    if(points.every(pt=>eq(evaluation(coeff,pt.n),pt.y)))return {coeff,degree};
+  }
+  return null;
+}
+function describe(p){
+  const terms=[];
+  for(let i=2;i>=0;i--){
+    const [a,b]=p[i];if(!a)continue;
+    const a0=a<0n?-a:a;
+    let t=fmt([a0,b]);
+    if(i>0){if(a0===b)t='';else if(b!==1n)t='('+t+')';t+=i===2?'n²':'n';}
+    terms.push((terms.length?(a<0n?' − ':' + '):(a<0n?'−':''))+t);
+  }
+  return 'f(n) = '+(terms.length?terms.join(''):'0');
+}
+function compute(training,holdout){
+  const a=parse(training,'Training'),b=parse(holdout,'Holdout');
+  if(!a.length)throw new Error('Enter at least one training value.');
+  const keys=new Set(a.map(pt=>pt.n));
+  for(const pt of b)if(keys.has(pt.n))throw new Error('Holdout n = '+pt.n+' appears in training. Use a different input.');
+  const result=fit(a);
+  const rows=(name,pts)=>pts.map(({n,y})=>{
+    const pred=result?evaluation(result.coeff,n):null;
+    return {name,n,y,pred,pass:pred?eq(y,pred):null};
+  });
+  return {result,a,b,training:rows('Fit',a),holdout:rows('Holdout',b)};
+}
+const demo={
+ quadratic:['0, 0\n1, 0\n2, 1\n3, 3','4, 6\n5, 10\n8, 28'],
+ counter:['0, 1\n1, 2\n2, 5','3, 10\n4, 18\n5, 26'],
+ sparse:['-3, -4\n1, 2\n7, 11','9, 14\n14, 43/2'],
+ blank:['','']
+};
+const el=id=>document.getElementById(id);
+const setVerdict=(message,kind='ok')=>{el('verdict').textContent=message;el('verdict').dataset.kind=kind;};
+function row(pt){
+  const tr=document.createElement('tr');
+  tr.dataset.miss=String(pt.pass===false);
+  const cells=[pt.name,String(pt.n),fmt(pt.y),pt.pred?fmt(pt.pred):'—',pt.pass===null?'Not tested':pt.pass?'Match':'Mismatch'];
+  for(const s of cells){const td=document.createElement('td');td.textContent=s;tr.append(td);}
+  return tr;
+}
+function clear(){
+  el('error').textContent='';el('formula').textContent='No candidate yet';
+  el('fit').textContent='The simplest exact fit among degree 0, 1 and 2.';
+  el('rows').replaceChildren();el('checks').hidden=true;
+  setVerdict('Enter training values to begin.');
+}
+function run(){
+  clear();
+  try{
+    const x=compute(el('training').value,el('holdout').value);
+    const r=x.result;
+    if(!r){
+      el('fit').textContent=x.a.length+' training points.';
+      el('formula').textContent='No degree ≤ 2 fit';
+      setVerdict('The training values do not share one constant, arithmetic or quadratic rule. Holdouts were not tested.','warn');
+    }else{
+      const names=['Constant','Arithmetic / linear','Quadratic'];
+      el('fit').textContent=names[r.degree]+' candidate · '+x.a.length+' training '+(x.a.length===1?'point':'points');
+      el('formula').textContent=describe(r.coeff);
+      const miss=x.holdout.find(pt=>!pt.pass);
+      if(miss){
+        setVerdict('First counterexample: n = '+miss.n+'. Observed '+fmt(miss.y)+', candidate '+fmt(miss.pred)+'.','warn');
+      }else if(!x.b.length){
+        setVerdict('Fit only. Add holdout values to test it.','warn');
+      }else{
+        const n=x.b.length;setVerdict(n+'/'+n+' holdouts matched. Not a proof.');
+      }
+    }
+    for(const pt of [...x.training,...x.holdout])el('rows').append(row(pt));
+    el('checks').hidden=false;
+  }catch(err){el('error').textContent=err.message;}
+}
+function load(){
+  const d=demo[el('demo').value];
+  if(!d)return;
+  [el('training').value,el('holdout').value]=d;
+  if(d[0])run();else clear();
+}
+el('lab').addEventListener('submit',ev=>{ev.preventDefault();run();});
+el('demo').addEventListener('change',load);
+for(const id of ['training','holdout'])el(id).addEventListener('input',()=>{
+  clear();setVerdict('Inputs changed. Fit & test to update the report.');
+});
+load();
+</script>
+</body>
+</html>

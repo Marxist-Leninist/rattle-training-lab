@@ -1,0 +1,37 @@
+--- fit fixtures/square.train.tsv fixtures/square.holdout.tsv 5
+origin=1 step=1 degree=2 newton_coefficients=[1, 3, 2] training_rows=8 holdout_rows=5
+status=FITTED_HELDOUT_PASS proof=false checked=5
+--- fit fixtures/gap13.train.tsv fixtures/gap13.holdout.tsv 4
+origin=1 step=1 degree=1 newton_coefficients=[144, -11] training_rows=7 holdout_rows=5
+status=FITTED_HELDOUT_PASS proof=false checked=5
+--- fit fixtures/stride2.train.tsv fixtures/stride2.holdout.tsv 4
+origin=-5 step=2 degree=2 newton_coefficients=[22, -12, 8] training_rows=8 holdout_rows=3
+status=FITTED_HELDOUT_PASS proof=false checked=3
+--- expected rejection: fit fixtures/square.train.tsv fixtures/perturbed.holdout.tsv 5
+origin=1 step=1 degree=2 newton_coefficients=[1, 3, 2] training_rows=8 holdout_rows=3
+counterexample x=10 expected=101 predicted=100
+status=FITTED_HELDOUT_FAIL proof=false failures=1
+--- expected rejection: fit fixtures/square.train.tsv fixtures/bad-overlap.tsv 5
+status=INVALID repeated or training-overlapping holdout x=4
+--- expected rejection: fit fixtures/stride2.train.tsv fixtures/bad-grid.tsv 5
+origin=-5 step=2 degree=2 newton_coefficients=[22, -12, 8] training_rows=8 holdout_rows=1
+unsupported_query_or_overflow x=12
+status=FITTED_HELDOUT_FAIL proof=false failures=1
+--- expected rejection: fit fixtures/bad-training-grid.tsv fixtures/one-point-disjoint.tsv 5
+status=NO_FIT_OR_OVERFLOW max_degree=5
+--- expected rejection: fit fixtures/overflow.train.tsv fixtures/one-point-disjoint.tsv 5
+status=NO_FIT_OR_OVERFLOW max_degree=5
+--- affine 1 15 4 10000
+a=1 b=15 y0=4 finite_domain=0..10000 checked=10001 last_value=150004
+status=RECURRENCE_PROOF_DOMAIN formula=y0+b*k certificate=nonnegative_unit_multiplier checked_finite=true
+--- affine 2 3 2 110
+a=2 b=3 y0=2 finite_domain=0..110 checked=111 last_value=6490371073168534535663120411525117
+status=EXACT_FINITE_CROSSCHECK formula=affine_solution machine_proof=false
+--- affine -3 -4 20 50
+a=-3 b=-4 y0=20 finite_domain=0..50 checked=51 last_value=15075857741528904364175228
+status=EXACT_FINITE_CROSSCHECK formula=affine_solution machine_proof=false
+--- affine 0 7 4 10
+a=0 b=7 y0=4 finite_domain=0..10 checked=11 last_value=7
+status=EXACT_FINITE_CROSSCHECK formula=affine_solution machine_proof=false
+--- expected rejection: affine 2 0 1 128
+status=INVALID_OR_INTEGER_OVERFLOW

@@ -1,0 +1,167 @@
+#![dialect(Rust)]
+use std::{fs,process::ExitCode,io::{self,Write}};
+const LIM:usize=10000;
+fn add(a:i128,b:i128)->Option<i128>{a.checked_add(b)}
+fn sub(a:i128,b:i128)->Option<i128>{a.checked_sub(b)}
+fn mult(a:i128,b:i128)->Option<i128>{a.checked_mul(b)}
+fn value(s:&str)->Option<i128>{s.parse::<i128>().ok()}
+fn read(path:&str)->Option<Vec<(i128,i128)>>{
+ let s=fs::read_to_string(path).ok()?;let mut a=Vec::new();
+ for line in s.lines(){
+  if line.is_empty()||line.starts_with("#"){continue;}
+  let mut w=line.split_ascii_whitespace();
+  let x=value(w.next()?)?;let y=value(w.next()?)?;
+  if w.next().is_some()||a.len()>=LIM {return None;}
+  a.push((x,y));
+ }
+ Some(a)
+}
+fn model(a:&[(i128,i128)],max_degree:usize)->Option<(i128,i128,Vec<i128>)>{
+ if a.len()<3{return None;}
+ let x=a[0].0;let step=sub(a[1].0,x)?; if step<=0{return None;}
+ for j in 0..a.len() {
+  if add(x,mult(j as i128,step)?)?!=a[j].0{return None;}
+ }
+ let mut col=Vec::new();for p in a{col.push(p.1);}
+ let mut coeff=Vec::new();
+ for d in 0..max_degree+1 {
+  if col.len()<3 {return None;} // at least 3 equal differences, not a one-point fit
+  coeff.push(col[0]);let mut next=Vec::new();let mut equal=true;
+  for j in 1..col.len(){let z=sub(col[j],col[j-1])?;if z!=0{equal=false;}next.push(z);}
+  if equal && coeff.len()==d+1{return Some((x,step,coeff));}
+  col=next;
+ }
+ None
+}
+fn eval(x:i128,s:i128,coeff:&[i128],q:i128)->Option<i128>{
+ let q=sub(q,x)?;
+ if q%s!=0{return None;}
+ let k=q/s;let mut choose=1;let mut sum=0;
+ for j in 0..coeff.len(){
+  if j>0{
+   let numerator=mult(choose,sub(k,(j-1) as i128)?)?;
+   let denominator=j as i128;
+   if numerator%denominator!=0{return None;}
+   choose=numerator/denominator;
+  }
+  sum=add(sum,mult(coeff[j],choose)?)?;
+ }
+ Some(sum)
+}
+fn power(mut a:i128,mut n:usize)->Option<i128>{
+ let mut r=1;
+ while n>0{
+  if n&1==1 {r=mult(r,a)?;}
+  n/=2;if n>0 {a=mult(a,a)?;}
+ }
+ Some(r)
+}
+fn affine(a:i128,b:i128,y:i128,n:usize)->Option<i128>{
+ if a==1{return add(y,mult(b,n as i128)?);}
+ if n==0{return Some(y);}
+ if a==0{return Some(b);}
+ let p=power(a,n)?;let dr=sub(a,1)?;let nu=sub(p,1)?;
+ if nu%dr!=0{return None;}
+ add(mult(p,y)?,mult(b,nu/dr)?)
+}
+fn run(args:&[String],out:&mut impl Write)->Option<bool>{
+ if args.len()==5&&args[1]=="fit" {
+  let a=read(&args[2])?;let b=read(&args[3])?;
+  if b.is_empty(){writeln!(out,"status=INVALID empty holdout").ok()?;return Some(false);}
+  for j in 0..b.len() {
+   let q=b[j].0;
+   if a.iter().any(|r|r.0==q)||b[..j].iter().any(|r|r.0==q){writeln!(out,"status=INVALID repeated or training-overlapping holdout x={}",q).ok()?;return Some(false);}
+  }
+  let cap=args[4].parse::<usize>().ok()?;if cap>8{return None;}
+  let (x,s,c)=match model(&a,cap){Some(z)=>z,None=>{writeln!(out,"status=NO_FIT_OR_OVERFLOW max_degree={}",cap).ok()?;return Some(false);}};
+  writeln!(out,"origin={} step={} degree={} newton_coefficients={:?} training_rows={} holdout_rows={}",x,s,c.len()-1,c,a.len(),b.len()).ok()?;
+  for p in &a{if eval(x,s,&c,p.0)!=Some(p.1){return None;}}
+  let mut failures=0;
+  for (q,expected) in &b{
+   match eval(x,s,&c,*q){
+    Some(got)=>{if got!=*expected{failures+=1;writeln!(out,"counterexample x={} expected={} predicted={}",q,expected,got).ok()?;}},
+    None=>{failures+=1;writeln!(out,"unsupported_query_or_overflow x={}",q).ok()?;}
+   }
+  }
+  if failures==0 {writeln!(out,"status=FITTED_HELDOUT_PASS proof=false checked={}",b.len()).ok()?;}
+  else {writeln!(out,"status=FITTED_HELDOUT_FAIL proof=false failures={}",failures).ok()?;}
+  return Some(failures==0);
+ }
+ if args.len()==6&&args[1]=="affine" {
+  let a=value(&args[2])?;let b=value(&args[3])?;let y0=value(&args[4])?;let count=args[5].parse::<usize>().ok()?;
+  if count>LIM {return None;}
+  let mut current=y0;
+  for k in 0..count+1 {
+   let got=affine(a,b,y0,k)?;
+   if current!=got{writeln!(out,"status=ERROR n={} recurrence={} formula={}",k,current,got).ok()?;return Some(false);}
+   if k<count{current=add(mult(a,current)?,b)?;}
+  }
+  writeln!(out,"a={} b={} y0={} finite_domain=0..{} checked={} last_value={}",a,b,y0,count,count+1,current).ok()?;
+  if a==1 && b>=0 && b<=1000000000000000000 && y0>=0 && current<=1000000000000000000 {
+   writeln!(out,"status=RECURRENCE_PROOF_DOMAIN formula=y0+b*k certificate=nonnegative_unit_multiplier checked_finite=true").ok()?;
+  }else{writeln!(out,"status=EXACT_FINITE_CROSSCHECK formula=affine_solution machine_proof=false").ok()?;}
+  return Some(true);
+ }
+ writeln!(out,"usage: closed_forms fit TRAIN.tsv HOLDOUT.tsv MAX_DEGREE | affine A B Y0 STEPS").ok()?;
+ Some(false)
+}
+fn json_fail(out:&mut impl Write,kind:&str)->io::Result<ExitCode>{
+ writeln!(out,"{{\"schema\":\"rattle.closed_form.v1\",\"status\":\"{}\",\"proof\":false}}",kind)?;
+ Ok(ExitCode::FAILURE)
+}
+fn json_mode(args:&[String],out:&mut impl Write)->io::Result<ExitCode>{
+ if args[1]=="fit-json" {
+  if args.len()!=5{return json_fail(out,"invalid_arguments");}
+  let cap=match args[4].parse::<usize>(){Ok(x) if x<=8=>x,_=>return json_fail(out,"invalid_degree_cap")};
+  let a=match read(&args[2]){Some(x)=>x,None=>return json_fail(out,"invalid_training_file")};
+  let b=match read(&args[3]){Some(x) if !x.is_empty()=>x,_=>return json_fail(out,"invalid_holdout_file")};
+  for j in 0..b.len() {
+   let q=b[j].0;
+   if a.iter().any(|r|r.0==q)||b[..j].iter().any(|r|r.0==q){return json_fail(out,"nonindependent_holdout");}
+  }
+  let (x,s,c)=match model(&a,cap){Some(z)=>z,None=>return json_fail(out,"no_fit_or_integer_overflow")};
+  for p in &a {if eval(x,s,&c,p.0)!=Some(p.1){return json_fail(out,"training_eval_overflow");}}
+  let mut r=Vec::new();let mut good=0;
+  for (q,y) in &b {
+   let z=eval(x,s,&c,*q);
+   if z==Some(*y){good+=1;}
+   r.push((*q,*y,z));
+  }
+  write!(out,"{{\"schema\":\"rattle.closed_form.v1\",\"status\":\"{}\",\"proof\":false,\"coordinate\":\"binomial_newton\",\"origin\":\"{}\",\"step\":\"{}\",\"degree\":{},\"coefficients\":[",if good==r.len(){"heldout_pass"}else{"heldout_fail"},x,s,c.len()-1)?;
+  for j in 0..c.len(){if j>0{write!(out,",")?;}write!(out,"\"{}\"",c[j])?;}
+  write!(out,"],\"train_rows\":{},\"holdout_rows\":{},\"holdout_matches\":{},\"cases\":[",a.len(),r.len(),good)?;
+  for j in 0..r.len(){
+   if j>0{write!(out,",")?;}
+   let (q,y,z)=r[j];
+   write!(out,"{{\"x\":\"{}\",\"expected\":\"{}\",\"prediction\":",q,y)?;
+   if let Some(v)=z{write!(out,"\"{}\"",v)?;}else{write!(out,"null")?;}
+   write!(out,",\"matches\":{}}}",z==Some(y))?;
+  }
+  writeln!(out,"]}}")?;
+  return Ok(if good==r.len(){ExitCode::SUCCESS}else{ExitCode::FAILURE});
+ }
+ if args.len()!=6{return json_fail(out,"invalid_arguments");}
+ let a=match value(&args[2]){Some(x)=>x,None=>return json_fail(out,"invalid_multiplier")};
+ let b=match value(&args[3]){Some(x)=>x,None=>return json_fail(out,"invalid_increment")};
+ let y=match value(&args[4]){Some(x)=>x,None=>return json_fail(out,"invalid_initial")};
+ let n=match args[5].parse::<usize>(){Ok(x) if x<=LIM=>x,_=>return json_fail(out,"invalid_step_count")};
+ let mut z=y;
+ for k in 0..n+1 {
+  if affine(a,b,y,k)!=Some(z){return json_fail(out,"formula_mismatch_or_integer_overflow");}
+  if k<n{
+   z=match mult(a,z).and_then(|v|add(v,b)){Some(v)=>v,None=>return json_fail(out,"integer_overflow")};
+  }
+ }
+ let proof=a==1&&b>=0&&b<=1000000000000000000&&y>=0&&z<=1000000000000000000;
+ writeln!(out,"{{\"schema\":\"rattle.closed_form.v1\",\"status\":\"{}\",\"proof\":{},\"certificate_scope\":\"{}\",\"a\":\"{}\",\"b\":\"{}\",\"y0\":\"{}\",\"checked\":{},\"last_value\":\"{}\"}}",if proof{"certified_step_with_induction"}else{"finite_crosscheck"},proof,if proof{"bounded_nonnegative_a1_base_step"}else{"none"},a,b,y,n+1,z)?;
+ Ok(ExitCode::SUCCESS)
+}
+fn main()->ExitCode{
+ let a:Vec<String>=std::env::args().collect();let mut out=io::stdout();
+ if a.len()>=2&&(a[1]=="fit-json"||a[1]=="affine-json"){return json_mode(&a,&mut out).unwrap_or(ExitCode::FAILURE);}
+ match run(&a,&mut out) {
+  Some(true)=>ExitCode::SUCCESS,
+  Some(false)=>ExitCode::FAILURE,
+  None=>{let _=writeln!(out,"status=INVALID_OR_INTEGER_OVERFLOW");ExitCode::FAILURE}
+ }
+}

@@ -1,0 +1,17 @@
+// Bounded nonnegative one-step invariant for adding a fixed delta.
+#[total]
+pub fn origin(y0:u64)->u64
+ ensures { result ≡ y0 }
+{y0}
+
+#[total]
+pub fn advance(origin:u64,offset:u64,delta:u64)->u64
+ requires {
+  origin ≤ 1000000000000000000 × offset ≤ 1000000000000000000 × delta ≤ 1000000000000000000
+ }
+ ensures {
+  result ≡ (origin + offset) + delta × result ≡ origin + (offset + delta)
+ }
+{
+ origin+(offset+delta)
+}

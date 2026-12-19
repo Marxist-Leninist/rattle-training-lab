@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.affine_cert.crate.needs as needs
+pub origin {𝓁} : needs.origin-needs {𝓁}
+origin = record { returns = λ known. omega }
+pub advance {𝓁} : needs.advance-needs {𝓁}
+advance = record {
+  overflow_add-result = λ known. omega;
+  overflow_add-result-2 = λ known. omega;
+  returns = λ known. omega
+}

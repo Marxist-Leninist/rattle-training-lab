@@ -1,0 +1,11 @@
+{
+    "schema": "rattle.closed_form.v1",
+    "status": "certified_step_with_induction",
+    "proof": true,
+    "certificate_scope": "bounded_nonnegative_a1_base_step",
+    "a": "1",
+    "b": "15",
+    "y0": "4",
+    "checked": 10001,
+    "last_value": "150004"
+}

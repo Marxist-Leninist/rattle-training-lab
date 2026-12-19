@@ -1,0 +1,13 @@
+{
+  "input_filename": "results.txt",
+  "input_sha256": "ab455cc1c1b3995d14e9647b144462542eb1fec311c2e9077d891ae0f36fda92",
+  "n": 13,
+  "used": "exact native BFS reset depths; gcd=1 only",
+  "holdout_d": [
+    8,
+    9,
+    10,
+    11,
+    12
+  ]
+}
