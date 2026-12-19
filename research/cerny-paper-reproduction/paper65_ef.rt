@@ -1,0 +1,111 @@
+#![dialect(Rust)]
+use std::{io::{self,Write},process::ExitCode};
+type T=[u8;8];
+const ID:T=[0,1,2,3,4,5,6,7];
+fn compose(a:T,b:T)->T{let mut v=[0;8];for i in 0..8{v[i]=b[a[i] as usize];}v}
+fn key(a:T)->usize{let mut x=0;for i in 0..8{x=(x<<3)+(a[i] as usize);}x}
+fn mask(a:T)->u8{let mut s=0u8;for i in a{s|=1<<i;}s}
+fn rank(a:T)->u32{mask(a).count_ones()}
+fn closure(g:&[T])->Vec<T>{
+ let mut found=vec![false;1<<24];let mut v=vec![ID];found[key(ID)]=true;
+ let mut i=0;while i<v.len(){
+  for y in g{let x=compose(v[i],*y);let k=key(x);if !found[k]{found[k]=true;v.push(x);}}
+  i+=1;
+ }
+ v
+}
+fn image(s:u8, t:T)->u8{let mut out=0;for i in 0..8{if (s&(1<<i))!=0 {out|=1<<t[i];}}out}
+fn shortest(s:u8,letters:&[T])->usize{
+ let mut d=[usize::MAX;256];d[s as usize]=0;let mut todo=vec![s];let mut i=0;
+ while i<todo.len(){let x=todo[i]; if x.count_ones()==1{return d[x as usize];}
+  for g in letters {let y=image(x,*g);if d[y as usize]==usize::MAX{d[y as usize]=1+d[x as usize];todo.push(y);}}i+=1;
+ }
+ usize::MAX
+}
+fn partition(a:&mut T,i:usize,max:u8,letters:&[T],checked:&mut usize,valid:&mut Vec<T>){
+ if i==8{
+  *checked+=1;
+  for t in letters{for j in 0..8{for k in 0..j{if a[j]==a[k] && a[t[j] as usize]!=a[t[k] as usize]{return;}}}}
+  valid.push(*a);return;
+ }
+ for x in 0..max+2{a[i]=x;partition(a,i+1,if x>max{x}else{max},letters,checked,valid);}
+}
+fn mr(m:&[T])->usize {
+ let mut piv=[false;49];let mut rows=[[0i64;49];49];let mut rank=0;
+ for t in m{
+  let mut a=[0i64;49];
+  for i in 0..7{
+    if t[i]<7 {a[7*i+t[i] as usize]+=1;}
+    if t[7]<7 {a[7*i+t[7] as usize]-=1;}
+  }
+  for j in 0..49{
+   let h=(a[j]+101)%101;
+   if h==0{continue;}
+   if piv[j]{
+    for k in j..49{a[k]=(a[k]-h*rows[j][k]+10100)%101;}
+   }else{
+    let mut inv=1;
+    while (inv*h)%101!=1{inv+=1;}
+    for k in j..49{a[k]=(a[k]*inv+10100)%101;}
+    piv[j]=true;rows[j]=a;rank+=1;break;
+   }
+  }
+ }
+ rank
+}
+fn main()->io::Result<ExitCode>{
+ let mut perms=Vec::new();
+ for i in 0..3{let mut p=ID;p[i]=ID[i+1];p[i+1]=ID[i];perms.push(p);}
+ perms.push([4,5,6,7,0,1,2,3]);
+ let h=closure(&perms);
+ assert!(h.len()==1152);
+ let near=[0,0,1,1,0,0,1,1];
+ let far=[0,0,2,2,0,0,2,2];
+ let mut generators=perms;
+ generators.push(far);
+ let mon=closure(&generators);
+ let mut freq=[0usize;9];let mut k=Vec::new();let mut imgs=[false;256];
+ for t in &mon{let r=rank(*t);freq[r as usize]+=1;
+  if r==2{
+   k.push(*t);let m=mask(*t);imgs[m as usize]=true;
+   assert!(m&15==0 || m&240==0);
+   for q in [0usize,4] {
+    let mut c=0;
+    for i in q..q+4 {if t[i]==t[0]{c+=1;}}
+    assert!(c==2);
+   }
+  }
+ }
+ assert!(mon.len()==1592 && (freq[1],freq[2],freq[8])==(8,432,1152));
+ assert!(imgs.iter().filter(|x|**x).count()==12);
+ let mut checked=0;let mut congruences=Vec::new();
+ partition(&mut [0;8],1,0,&generators,&mut checked,&mut congruences);
+ assert!(checked==4140 && congruences==vec![[0;8],[0,0,0,0,1,1,1,1],ID]);
+ let mut idem=0;
+ for e in &k {
+  if compose(*e,*e)!=*e {continue;}
+  idem+=1;
+  let mut corner=Vec::new();
+  for a in &k{
+   let x=compose(compose(*e,*a),*e);
+   if rank(x)==2 && !corner.contains(&x){corner.push(x);}
+  }
+  assert!(corner.len()==2 && corner.contains(e));
+  for x in corner {assert!(compose(x,x)==*e);}
+ }
+ assert!(idem==144);
+ let r=mr(&mon);
+ assert!(r==37);
+ let mut alphabet=h.clone();alphabet.push(near);
+ let nt=shortest(255,&alphabet);
+ *alphabet.last_mut().unwrap()=far;
+ let ft=shortest(255,&alphabet);
+ assert!(nt==2 && ft==3);
+ let mut min=usize::MAX;let mut max=0;
+ for i in 0..256{if imgs[i]{let d=shortest(i as u8,&alphabet);if d<min{min=d;}if d>max{max=d;}}}
+ let mut o=io::stdout();
+ writeln!(o,"b=4 s=2 monoid={} permutations={} balanced_rank2={} constants={} core_images=12",mon.len(),freq[8],freq[2],freq[1])?;
+ writeln!(o,"partitions_checked={} congruences={} core_idempotents={} local_corners=C2",checked,congruences.len(),idem)?;
+ writeln!(o,"augmentation_matrix_span_dim_F101={} reset_threshold_same_side={} reset_threshold_opposite_sides={} opposite_side_pair_merge_range={}..{}",r,nt,ft,min,max)?;
+ Ok(ExitCode::SUCCESS)
+}

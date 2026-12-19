@@ -43,3 +43,7 @@ Use an empty working directory or fresh checkpoint filenames. The trainer reads 
 3. Extend the existing restricted direct PTX path beyond affine kernels and measure a larger GPU-resident training step.
 
 This repo does not include training corpus files, checkpoints, credentials, binaries, or operating infrastructure. New claims need source, a fixed fixture, correctness checks, and comparable end-to-end timings.
+
+## Independent reproduction
+
+[Rodaro–Venturi Černý preprint, Example 6.5](research/cerny-paper-reproduction/): native Rattle code and exact finite receipts, not a proof of the conjecture.

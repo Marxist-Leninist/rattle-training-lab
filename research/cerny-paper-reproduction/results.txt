@@ -1,0 +1,3 @@
+b=4 s=2 monoid=1592 permutations=1152 balanced_rank2=432 constants=8 core_images=12
+partitions_checked=4140 congruences=3 core_idempotents=144 local_corners=C2
+augmentation_matrix_span_dim_F101=37 reset_threshold_same_side=2 reset_threshold_opposite_sides=3 opposite_side_pair_merge_range=1..2
