@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Rattle research on verified arithmetic, native model execution, and the limits of compact state.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-cPUE0WBEOyBAJpqNUoPtn0oqShbp/QkW2rH0wi+CO90='; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Rattle Research Lab</title>
+<style>
+:root{color-scheme:dark;--page:#10141d;--panel:#17202e;--well:#111a28;--rule:#354257;--text:#f1f3fa;--muted:#abb9cc;--sky:#b6d8ff;--mint:#a9e8d1;--lime:#def8b4;--amber:#ffcca5;font:16px/1.56 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--page);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}a{color:var(--sky);text-underline-offset:.2em}a:hover{color:white}button,summary{font:inherit}a:focus-visible,summary:focus-visible,video:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}.sr-skip{position:absolute;left:.7rem;top:-5rem;background:var(--mint);color:var(--page);padding:.7rem;z-index:9}.sr-skip:focus{top:.5rem}.top{border-bottom:1px solid var(--rule)} .top .wrap{min-height:3.8rem;display:flex;align-items:center;justify-content:space-between;gap:1.1rem}
+.home{display:inline-flex;align-items:center;gap:.55rem;color:var(--text);text-decoration:none;font-weight:700;white-space:nowrap}.mark{display:inline-grid;place-items:center;width:1.65rem;height:1.65rem;line-height:1;background:var(--mint);color:#12251f;border-radius:6px;font:750 .85rem ui-monospace,monospace}
+.nav{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;padding:.45rem 0}.nav a{color:var(--muted);font-size:.88rem;text-decoration:none}.nav a:hover{color:var(--sky)}
+.hero{display:grid;grid-template-columns:1.27fr .73fr;gap:2.25rem;align-items:center;padding:3.3rem 0 2.5rem}h1,h2,h3,p{margin:0}h1{font-size:clamp(3rem,7.8vw,6.7rem);line-height:.92;letter-spacing:-.078em;font-weight:760;max-width:11ch}
+.lead{margin:1.3rem 0 1.45rem;max-width:57ch;color:var(--muted);font-size:clamp(1rem,2vw,1.17rem)}.action-row{display:flex;gap:.65rem;flex-wrap:wrap}.btn{border:1px solid var(--rule);border-radius:8px;padding:.6rem .9rem;text-decoration:none;font-size:.91rem;font-weight:710}.btn.primary{background:var(--sky);color:#111d2d;border-color:transparent}.btn.primary:hover{background:white}.btn.secondary:hover{border-color:var(--sky)}
+.figure{border:1px solid var(--rule);border-radius:16px;padding:1.15rem;background:var(--well);margin:0;align-self:stretch;display:grid;align-content:center}.figure svg{display:block;width:100%;max-height:235px}.figure figcaption{margin-top:.7rem;color:var(--muted);font-size:.82rem}
+section{scroll-margin-top:1.3rem}.rule{border-top:1px solid var(--rule);padding:2.1rem 0 2.25rem}.section-head{display:grid;grid-template-columns:minmax(12rem,.7fr) 1.3fr;gap:1.2rem;align-items:end;margin-bottom:1rem}.section-head p{color:var(--muted);max-width:64ch;font-size:.95rem}h2{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.1;letter-spacing:-.043em}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.tile,.wide,.video{background:var(--panel);border:1px solid var(--rule);border-radius:13px;padding:1rem;min-width:0}.state{font:700 .68rem/1.5 ui-monospace,monospace;letter-spacing:.095em;text-transform:uppercase;color:var(--sky);margin-bottom:.35rem}.state.proved{color:var(--mint)}.state.working{color:var(--amber)}.metric{margin:.15rem 0 .45rem;color:var(--lime);font-size:clamp(1.5rem,3.6vw,2.55rem);line-height:1.04;letter-spacing:-.052em;font-variant-numeric:tabular-nums;font-weight:750}.metric .subnum{font-size:.63em;color:var(--muted)}h3{font-size:1.02rem;line-height:1.3;letter-spacing:-.016em}.tile h3{margin-bottom:.35rem}.tile p,.wide p,.video p{color:var(--muted);font-size:.9rem}.tile p+p,.wide p+p,.video p+p{margin-top:.6rem}.tile a,.wide a{font-size:.88rem}
+.callout{margin-top:.85rem;border-left:3px solid var(--amber);padding:.48rem .75rem;color:var(--muted);font-size:.89rem;background:#201d20;overflow-wrap:anywhere}.callout strong,.wide strong,.tile strong{color:var(--text)}.wide-list{display:grid;gap:.75rem}
+.wide{display:grid;grid-template-columns:minmax(10rem,.65fr) 1.35fr;gap:1.25rem;align-items:start}.wide code,.tile code{color:var(--sky);overflow-wrap:anywhere;font-size:.92em}.wide .state{margin-bottom:.35rem}.source-list{padding-inline-start:1.25rem;margin:.7rem 0 0;color:var(--muted)}.source-list li+li{margin-top:.38rem}.video summary{color:var(--sky);font-weight:700;cursor:pointer}.video video{display:block;width:min(100%,730px);max-height:430px;border:1px solid var(--rule);border-radius:8px;margin:.8rem 0 .5rem;background:#0c111a}.video p{margin-top:.55rem}.foot{padding:1rem 0 3rem;color:var(--muted);font-size:.83rem}
+@media(max-width:860px){.hero{grid-template-columns:1.15fr .85fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.wrap{width:calc(100% - 1.4rem)}.top .wrap{align-items:flex-start;flex-direction:column;gap:.15rem;padding:.55rem 0}.nav{gap:.4rem .85rem}.hero,.section-head,.wide{grid-template-columns:1fr;gap:.7rem}.hero{padding:1.8rem 0 1.5rem}.figure{padding:.75rem}.figure svg{max-height:170px}.metrics{grid-template-columns:1fr}.rule{padding:1.45rem 0 1.6rem}.section-head{margin-bottom:.85rem}.tile,.wide,.video{padding:.8rem}.metric{font-size:2rem}}
+</style>
+</head>
+<body>
+<a class="sr-skip" href="#main">Skip to the research overview</a>
+<header class="top"><div class="wrap"><a class="home" href="#main"><span aria-hidden="true" class="mark">R</span> Rattle Research Lab</a>
+<nav class="nav" aria-label="Research sections"><a href="#measure">Measurements</a><a href="#proofs">Proofs &amp; limits</a><a href="#next">Next tests</a><a href="#watch">Video</a></nav></div></header>
+<main id="main" class="wrap">
+<header class="hero">
+ <div>
+  <h1>Rattle<br>Research Lab</h1>
+  <p class="lead">Native model execution, measured training experiments, and mathematical checks. Each result comes with the boundary of what it actually shows.</p>
+  <div class="action-row"><a class="btn primary" href="#measure">See the results</a><a class="btn secondary" href="https://github.com/Marxist-Leninist/rattle-training-lab" rel="noreferrer">Read the public source</a></div>
+ </div>
+ <figure class="figure">
+  <svg viewBox="0 0 420 204" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="svgTitle svgDesc">
+   <title id="svgTitle">Research evidence ladder</title><desc id="svgDesc">A fixed input leads into native execution, which is assessed separately by measurement and proof.</desc>
+   <path d="M88 86 H145 M264 86 H296 V43 H321 M296 86 V129 H321" fill="none" stroke="#6d829c" stroke-width="2"/>
+   <rect x="12" y="65" width="76" height="42" rx="7" fill="#203249" stroke="#58738e"/>
+   <rect x="145" y="60" width="119" height="52" rx="7" fill="#253c49" stroke="#80afbd"/>
+   <rect x="321" y="23" width="89" height="41" rx="7" fill="#243c36" stroke="#72aa99"/>
+   <rect x="321" y="109" width="89" height="41" rx="7" fill="#243c36" stroke="#72aa99"/>
+   <g fill="#ebf3ff" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12"><text x="50" y="90">Fixed input</text><text x="205" y="90">Native execution</text><text x="365" y="47">Measure</text><text x="365" y="133">Prove locally</text></g>
+   <path d="M12 174 H410" fill="none" stroke="#354257"/>
+   <text x="12" y="193" fill="#abb9cc" font-family="system-ui,sans-serif" font-size="12">One fixture. Separate claims.</text>
+  </svg>
+  <figcaption>A timing is not a proof, and a proof of one operation is not a proof of the whole model.</figcaption>
+ </figure>
+</header>
+<section id="measure" class="rule" aria-labelledby="measure-title">
+ <div class="section-head"><h2 id="measure-title">What works now</h2><p>Measured on the named fixture and hardware, not a universal speed or model-quality ranking.</p></div>
+ <div class="metrics">
+  <article class="tile">
+   <p class="state">Measured · inference</p><p class="metric">[223, 22, 1]</p><h3>AGILLM‑3 v21 AR parity</h3>
+   <p>The native Rattle path ran all 24 autoregressive layers. On the one tested prompt, its greedy token IDs matched the original and ended at EOS.</p>
+   <p><strong>Not shown:</strong> model-wide numerical identity or general prompt coverage.</p>
+  </article>
+  <article class="tile">
+   <p class="state">Measured · inference</p><p class="metric">13.69 s <span class="subnum">vs 21.80 s</span></p><h3>Native cache vs no cache</h3>
+   <p>Same CPU and one tested prompt. The cached Rattle path was faster than the uncached Rattle path; this is not a comparison with the original serving path.</p>
+  </article>
+  <article class="tile">
+   <p class="state">Measured · mapped weights</p><p class="metric">5.245 s <span class="subnum">vs 14.453 s</span></p><h3>Memory-mapped vs streamed native AR</h3>
+   <p>Warm three-forward totals, with matching logits across all 24 native layers and unchanged EOS. Reversed order: 5.242 vs 14.391 s. Mapping and validation startup took about 0.400 s separately.</p>
+   <p>Explicit reads requested by the application fell from 5.213 GB to 53,248 bytes; this is not physical I/O or memory traffic.</p>
+  </article>
+  <article class="tile">
+   <p class="state">Measured · block parity</p><p class="metric">≤ 5.4 × 10⁻⁷</p><h3>Hybrid AR / SAT‑2 first block</h3>
+   <p>First-block outputs agreed within the stated tolerance on a real checkpoint fixture. This did not run the complete GPU model or a training step.</p>
+  </article>
+  <article class="tile">
+   <p class="state">Measured · tiny trainer</p><p class="metric">2.88×</p><h3>Fused output-head fit on CPU</h3>
+   <p>Median time fell from 6.45 to 2.24 seconds on matched WikiText‑2 data and schedule. Held-out loss remained 3.934 bits/byte on 1,024 byte sites.</p>
+   <p><a href="https://github.com/Marxist-Leninist/rattle-training-lab/tree/main/native" rel="noreferrer">Native trainer and fixture</a></p>
+  </article>
+  <article class="tile">
+   <p class="state">Measured · tiny trainer</p><p class="metric">27.31 ms <span class="subnum">vs 16.58 ms</span></p><h3>Direct PTX on RTX 2060 SUPER</h3>
+   <p>Rattle emitted PTX for the affine forward operation and two gradients; the host ran loss and the rest of training. Checkpoints matched. CPU remained faster in this paired test.</p>
+   <p><a href="https://github.com/Marxist-Leninist/rattle-training-lab/tree/main/cuda" rel="noreferrer">GPU path and source</a></p>
+  </article>
+ </div>
+ <p class="callout"><strong>Original comparison:</strong> optimized Torch measured roughly 0.96 s under different timing conditions and remained faster in the observed runs. These native improvements do not establish parity in speed with Torch.</p>
+</section>
+<section id="proofs" class="rule" aria-labelledby="proof-title">
+ <div class="section-head"><h2 id="proof-title">Proofs &amp; limits</h2><p>Exact identities, finite checks, and open questions are different kinds of evidence.</p></div>
+ <div class="wide-list">
+  <article class="wide"><div><p class="state proved">Conditional derivation</p><h3>Closed‑Form Lab v0.2</h3></div>
+   <div><p>Fit a candidate on samples and test it on held-out values. Separately, <strong>declare</strong> a recurrence with constant second difference, then derive <code>y(n) = y₀ + nd₀ + cn(n−1)/2</code>. The bounded AnTT artifact checks normalized base and step identities. Sample agreement is not induction, and the lab does not solve arbitrary recurrences.</p><p><a href="https://github.com/Marxist-Leninist/rattle-training-lab/tree/main/tools/closed-form-lab" rel="noreferrer">Lab source and scope</a></p></div>
+  </article>
+  <article class="wide"><div><p class="state proved">Mathematical result</p><h3>Affine scans &amp; exact memory</h3></div>
+   <div><p>Affine updates compose associatively, so the recurrence can be evaluated as a prefix scan. This is an identity, not a speedup measurement. In a separate toy task, a deterministic state needs at least <strong>L bits</strong> to answer any later index into an arbitrary L-bit sequence exactly. Compressible histories and approximate prediction are outside that lower bound.</p></div>
+  </article>
+  <article class="wide"><div><p class="state">Reproduced · open problem</p><h3>Černý synchronizing automata</h3></div>
+   <div><p>Native Rattle reproduced Rodaro–Venturi Example 6.5, including its eight-state transition monoid and local groups. Separate finite E2 tests ruled out some proposed proof strategies, not the conjecture. <strong>The Černý conjecture remains open.</strong></p><p><a href="https://github.com/Marxist-Leninist/rattle-training-lab/tree/main/research/cerny-paper-reproduction" rel="noreferrer">Reproduction code and receipt</a> · <a href="https://arxiv.org/html/2612.02285v1" rel="noreferrer">Read the primary preprint</a></p></div>
+  </article>
+ </div>
+</section>
+<section id="next" class="rule" aria-labelledby="next-title">
+ <div class="section-head"><h2 id="next-title">In progress</h2><p>Questions that need measurements before they can become results.</p></div>
+ <article class="wide"><div><p class="state working">Ongoing · no result yet</p><h3>Full vs window training on CPU</h3></div><div><p>The pilot compares full and windowed attention on the same input and training schedule. The next receipt needs matched loss, training time, and memory on the tested workload. The single-block hybrid check and tiny GPU path do not answer that question.</p></div></article>
+</section>
+<section id="watch" class="rule" aria-labelledby="watch-title">
+ <div class="section-head"><h2 id="watch-title">Research overview video</h2><p>The video is a companion to the written evidence, not a prerequisite for reading it.</p></div>
+ <details class="video">
+  <summary>Open the video player</summary>
+  <video controls preload="none" playsinline aria-label="Rattle research overview video"><source src="research-video.mp4" type="video/mp4"><track kind="captions" src="research-video.vtt" srclang="en" label="English">Your browser does not support inline video.</video>
+  <p><a href="research-video.mp4" rel="noreferrer">Open the local MP4</a> if your browser has trouble with the player.</p>
+ </details>
+ <p class="callout">If this copy has no video, the <a href="#measure">measurements</a>, <a href="#proofs">proof notes</a> and <a href="#next">next tests</a> above contain the research summary.</p>
+</section>
+<section class="rule" aria-labelledby="source-title">
+ <div class="section-head"><h2 id="source-title">Sources</h2><p>The public code, compiler and primary paper. Nothing on this page requires an account.</p></div>
+ <ul class="source-list">
+  <li><a href="https://github.com/Marxist-Leninist/rattle-training-lab" rel="noreferrer">Rattle Training Lab</a> – source, benchmark receipts and reproductions.</li>
+  <li><a href="https://github.com/anthropics/rattle" rel="noreferrer">Upstream Rattle</a> – compiler, language and proof tooling.</li>
+  <li><a href="https://arxiv.org/abs/2612.02285" rel="noreferrer">Rodaro &amp; Venturi, arXiv:2612.02285</a> – structure of possible minimum-state Černý counterexamples.</li>
+ </ul>
+</section>
+</main>
+<footer class="wrap foot">Rattle Research Lab · A lightweight public research overview.</footer>
+</body>
+</html>

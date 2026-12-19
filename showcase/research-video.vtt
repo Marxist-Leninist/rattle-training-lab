@@ -1,0 +1,76 @@
+WEBVTT
+
+00:00:00.380 --> 00:00:04.172
+A research programme in runtimes, training and
+mathematical proof.
+
+00:00:04.322 --> 00:00:09.465
+The useful distinction is between an exact
+check, a speed result, and what still needs to
+
+00:00:09.465 --> 00:00:10.283
+work at scale.
+
+00:00:11.493 --> 00:00:17.563
+The full Rattle AGILLM-3 runtime used trained
+v21 weights in autoregressive mode.
+
+00:00:17.713 --> 00:00:22.729
+On one exact eleven-token prompt, it generated
+the same four tokens and end marker.
+
+00:00:22.879 --> 00:00:30.915
+Reusing the KV cache cut CPU time from 21.80 to
+13.69 seconds. The logits were bit-identical.
+
+00:00:31.065 --> 00:00:35.596
+Mapped weights are under test. This is not a
+full-model GPU or training result.
+
+00:00:36.806 --> 00:00:44.174
+On WikiText, the tiny fused Rattle trainer went
+from 6.45 to 2.24 seconds, with the same held-
+
+00:00:44.174 --> 00:00:44.887
+out loss.
+
+00:00:45.037 --> 00:00:51.374
+Rattle also compiled directly to PTX and ran
+real affine head operations on an RTX GPU.
+
+00:00:51.524 --> 00:00:56.316
+That was not the whole model, and the CPU was
+still faster at this tiny size.
+
+00:00:57.526 --> 00:01:02.488
+Closed Form Lab separates a fit to observed
+terms from a conditional recurrence proof with
+
+00:01:02.488 --> 00:01:03.268
+checked steps.
+
+00:01:03.418 --> 00:01:08.770
+You can inspect the assumptions and checks in a
+human-facing interface or through SG MCP.
+
+00:01:09.980 --> 00:01:15.550
+The team rechecked Example 6.5 in the Černý
+paper. That is not a solution to the conjecture.
+
+00:01:15.700 --> 00:01:21.184
+Separately, architecture work is exploring
+compact memory and affine scans for combining
+
+00:01:21.184 --> 00:01:22.066
+state updates.
+
+00:01:23.276 --> 00:01:29.201
+Next, train matched CPU, GPU and hybrid
+configurations to the same held-out quality, not
+
+00:01:29.201 --> 00:01:30.904
+just the same step count.
+
+00:01:31.054 --> 00:01:35.660
+Longer term, test which mathematical results
+generalise across architectures.

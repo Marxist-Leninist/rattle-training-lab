@@ -1,0 +1,17 @@
+RATTLE  What actually ran?
+A research programme in runtimes, training and mathematical proof. The useful distinction is between an exact check, a speed result, and what still needs to work at scale.
+
+01  /  EXACT CHECK  Same tokens. Less CPU time.
+The full Rattle AGILLM-3 runtime used trained v21 weights in autoregressive mode. On one exact eleven-token prompt, it generated the same four tokens and end marker. Reusing the KV cache cut CPU time from 21.80 to 13.69 seconds. The logits were bit-identical. Mapped weights are under test. This is not a full-model GPU or training result.
+
+02  /  TRAINING  A faster tiny trainer
+On WikiText, the tiny fused Rattle trainer went from 6.45 to 2.24 seconds, with the same held-out loss. Rattle also compiled directly to PTX and ran real affine head operations on an RTX GPU. That was not the whole model, and the CPU was still faster at this tiny size.
+
+03  /  CLOSED-FORM LAB  A fit is not a proof.
+Closed Form Lab separates a fit to observed terms from a conditional recurrence proof with checked steps. You can inspect the assumptions and checks in a human-facing interface or through SG MCP.
+
+04  /  ARCHITECTURE MATHS  Check the claim. Keep the scope.
+The team rechecked Example 6.5 in the Černý paper. That is not a solution to the conjecture. Separately, architecture work is exploring compact memory and affine scans for combining state updates.
+
+05  /  NEXT EXPERIMENT  Measure time to the same quality.
+Next, train matched CPU, GPU and hybrid configurations to the same held-out quality, not just the same step count. Longer term, test which mathematical results generalise across architectures.
