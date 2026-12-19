@@ -1,0 +1,10 @@
+{
+  "dataset": "Salesforce/wikitext",
+  "config": "wikitext-2-raw-v1",
+  "split": "train",
+  "bytes": 131072,
+  "sha256": "3fb439852861206e2ae0633f593821835e14bc52c07a63b2afdb7cf241a42521",
+  "hub_head_observed": "b08601e04326c79dfdd32d625aee71d232d685c3",
+  "source": "Hugging Face public Dataset Viewer rows; not revision-selectable",
+  "serialization": "Concatenate ordered text fields as UTF-8 without separators; take exact byte prefix"
+}

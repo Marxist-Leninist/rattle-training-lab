@@ -1,0 +1,236 @@
+{
+  "page": "benchmarks/speed-benchmarks.html",
+  "scope": "Observed variants on one shared Xeon logical core, median of five warmed interleaved process-level timings; file scan includes process startup and reads. Differences within noise are not a language hierarchy. Browser JS runs locally and is not in these process results.",
+  "not_measured": [
+    "Go"
+  ],
+  "newline": {
+    "affinity_core": 2,
+    "fixture_bytes": 50331677,
+    "correct_newline_count": 196412,
+    "fixture_sha256": "8a36a2e0db677d970ab338904c8344e3a74c9b3b290c6ad00efa8b3bc4f1b233",
+    "repeats": 5,
+    "edge_cases_per_program": 13,
+    "results": [
+      {
+        "variant": "C-explicit-AVX2",
+        "wall_median_ms": 20.431,
+        "wall_min_ms": 14.154,
+        "wall_max_ms": 111.583
+      },
+      {
+        "variant": "Assembly-AVX2-C-driver",
+        "wall_median_ms": 21.165,
+        "wall_min_ms": 16.463,
+        "wall_max_ms": 47.777
+      },
+      {
+        "variant": "C-explicit-SIMD128",
+        "wall_median_ms": 23.034,
+        "wall_min_ms": 17.035,
+        "wall_max_ms": 24.556
+      },
+      {
+        "variant": "Rattle-SIMD-explicit-O3",
+        "wall_median_ms": 24.937,
+        "wall_min_ms": 14.791,
+        "wall_max_ms": 31.528
+      },
+      {
+        "variant": "Rust-loop",
+        "wall_median_ms": 28.439,
+        "wall_min_ms": 18.058,
+        "wall_max_ms": 77.833
+      },
+      {
+        "variant": "Rattle-SWAR",
+        "wall_median_ms": 38.456,
+        "wall_min_ms": 30.343,
+        "wall_max_ms": 52.211
+      },
+      {
+        "variant": "C-auto-vec",
+        "wall_median_ms": 42.002,
+        "wall_min_ms": 31.383,
+        "wall_max_ms": 58.079
+      },
+      {
+        "variant": "C++-same-loop",
+        "wall_median_ms": 45.852,
+        "wall_min_ms": 30.077,
+        "wall_max_ms": 83.502
+      },
+      {
+        "variant": "C++-std-count",
+        "wall_median_ms": 73.236,
+        "wall_min_ms": 55.083,
+        "wall_max_ms": 184.623
+      },
+      {
+        "variant": "C-scalar-control",
+        "wall_median_ms": 89.249,
+        "wall_min_ms": 60.953,
+        "wall_max_ms": 102.985
+      },
+      {
+        "variant": "Python-C-builtin",
+        "wall_median_ms": 108.805,
+        "wall_min_ms": 82.061,
+        "wall_max_ms": 164.814
+      },
+      {
+        "variant": "Rattle-byte-loop",
+        "wall_median_ms": 367.739,
+        "wall_min_ms": 259.825,
+        "wall_max_ms": 604.648
+      },
+      {
+        "variant": "Node-JavaScript-loop",
+        "wall_median_ms": 403.584,
+        "wall_min_ms": 295.449,
+        "wall_max_ms": 548.903
+      },
+      {
+        "variant": "Python-byte-loop",
+        "wall_median_ms": 9623.003,
+        "wall_min_ms": 7518.311,
+        "wall_max_ms": 12320.302
+      }
+    ],
+    "followup_with_D": {
+      "affinity_core": 0,
+      "fixture_bytes": 50331677,
+      "correct_newline_count": 196222,
+      "fixture_sha256": "885735ddcb996a1dd09d2ebd644772d2c4ef3c0d40b28a031bee573b2035c6a3",
+      "repeats": 7,
+      "edge_cases_per_program": 13,
+      "scope": "Separate GitHub Actions Ubuntu runner and fixture; compare only within this follow-up",
+      "run_url": "https://github.com/Marxist-Leninist/rattle/actions/runs/50548286785",
+      "results": [
+        {
+          "variant": "Assembly-AVX2-C-driver",
+          "wall_median_ms": 5.607,
+          "wall_min_ms": 5.513,
+          "wall_max_ms": 5.739
+        },
+        {
+          "variant": "Rattle-SIMD-explicit-O3",
+          "wall_median_ms": 5.629,
+          "wall_min_ms": 5.497,
+          "wall_max_ms": 5.836
+        },
+        {
+          "variant": "Rust-loop",
+          "wall_median_ms": 10.531,
+          "wall_min_ms": 10.462,
+          "wall_max_ms": 10.793
+        },
+        {
+          "variant": "C++-std-count",
+          "wall_median_ms": 16.877,
+          "wall_min_ms": 16.744,
+          "wall_max_ms": 16.949
+        },
+        {
+          "variant": "C-auto-vec",
+          "wall_median_ms": 16.926,
+          "wall_min_ms": 16.818,
+          "wall_max_ms": 17.089
+        },
+        {
+          "variant": "C++-same-loop",
+          "wall_median_ms": 16.996,
+          "wall_min_ms": 16.803,
+          "wall_max_ms": 17.04
+        },
+        {
+          "variant": "D-loop",
+          "wall_median_ms": 19.62,
+          "wall_min_ms": 19.27,
+          "wall_max_ms": 19.883
+        },
+        {
+          "variant": "C-scalar-control",
+          "wall_median_ms": 36.101,
+          "wall_min_ms": 35.752,
+          "wall_max_ms": 40.579
+        },
+        {
+          "variant": "Python-C-builtin",
+          "wall_median_ms": 55.383,
+          "wall_min_ms": 54.492,
+          "wall_max_ms": 56.278
+        },
+        {
+          "variant": "Rattle-byte-loop",
+          "wall_median_ms": 210.815,
+          "wall_min_ms": 210.166,
+          "wall_max_ms": 220.256
+        },
+        {
+          "variant": "Rattle-SWAR",
+          "wall_median_ms": 846.832,
+          "wall_min_ms": 844.667,
+          "wall_max_ms": 853.002
+        },
+        {
+          "variant": "Python-byte-loop",
+          "wall_median_ms": 3360.543,
+          "wall_min_ms": 3297.495,
+          "wall_max_ms": 3516.392
+        }
+      ]
+    }
+  },
+  "recurrence": {
+    "seed": 7163,
+    "n": 4194304,
+    "correct_checksum": 535072077,
+    "affinity_core": 2,
+    "repeats": 5,
+    "results": [
+      {
+        "variant": "Rust",
+        "wall_median_ms": 9.311,
+        "wall_min_ms": 4.617,
+        "wall_max_ms": 12.266
+      },
+      {
+        "variant": "Rattle",
+        "wall_median_ms": 12.416,
+        "wall_min_ms": 9.926,
+        "wall_max_ms": 18.969
+      },
+      {
+        "variant": "C",
+        "wall_median_ms": 13.01,
+        "wall_min_ms": 10.357,
+        "wall_max_ms": 14.292
+      },
+      {
+        "variant": "Assembly-scalar",
+        "wall_median_ms": 14.301,
+        "wall_min_ms": 13.122,
+        "wall_max_ms": 15.541
+      },
+      {
+        "variant": "C++",
+        "wall_median_ms": 16.206,
+        "wall_min_ms": 11.81,
+        "wall_max_ms": 75.589
+      },
+      {
+        "variant": "Node",
+        "wall_median_ms": 227.897,
+        "wall_min_ms": 182.467,
+        "wall_max_ms": 351.913
+      },
+      {
+        "variant": "Python",
+        "wall_median_ms": 1923.103,
+        "wall_min_ms": 1555.667,
+        "wall_max_ms": 2184.88
+      }
+    ]
+  }
+}

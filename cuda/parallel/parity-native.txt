@@ -1,0 +1,1 @@
+native Rattle versus unsplit native Rattle, exact bit-parity cases=128 cells=135424 loss_checksum_bits=4650257268984502981

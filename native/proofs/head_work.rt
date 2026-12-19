@@ -1,0 +1,20 @@
+// Extracted allocation count from the frozen width-4, 256-logit, 8-target
+// scalar-tape output head. This is not a theorem about elapsed time.
+#[total]
+pub fn baseline_head_nodes() -> u32
+    ensures { result ≡ 22561 }
+{
+    // (one multiply, one add) per projection coefficient.
+    // (shift, exp, add) per logit; 4 scalar CE/reduction nodes per target.
+    // One final scaling node for the averaged loss.
+    8 * (256 * (2 * 4 + 3) + 4) + 1
+}
+
+#[total]
+pub fn fused_head_nodes() -> u32
+    ensures { result ≡ 0 }
+{
+    // The fused head writes adjoints to already allocated hidden/weight nodes.
+    // Neither projection, softmax nor loss creates a tape node.
+    0
+}

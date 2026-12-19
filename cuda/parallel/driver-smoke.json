@@ -1,0 +1,11 @@
+{
+  "parity_cases": 128,
+  "cells": 135424,
+  "float_bitwise_exact": true,
+  "loss_checksum_bits": 4650257268984502981,
+  "output_sha256": "ec85f464242d7d7b3fb72d57bede69ffd50f0ca01017a82943b0850c9db692aa",
+  "sync_backend_calls": 128,
+  "wall_median_us": 66.2705,
+  "wall_min_us": 66.122,
+  "wall_max_us": 442.722
+}

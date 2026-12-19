@@ -1,0 +1,12 @@
+output_head_nodes_eliminated=22561 taped_nodes=28570 fused_nodes=6009
+backend_init_ns=976673
+backend_all_param_grad_max_abs=0.000000000000000 backend_train_sample_loss_max_abs=0.000000000000000
+params=2232 widths=4 byte_vocab=256 context=8 train_data_bytes=131072 validation_data_bytes=16384 scored_validation_bytes=1024 train_tokens=512 initial_ce=5.557759072 initial_hits=0 grad_max_abs=0.0000000000000 finite_diff_max_abs=0.000000001
+rep=0 mode=0 total_ns=6962942 train_ce=5.107043949
+rep=0 mode=1 total_ns=7438916 train_ce=5.107043949
+rep=1 mode=1 total_ns=7645791 train_ce=5.107043949
+rep=1 mode=0 total_ns=6902370 train_ce=5.107043949
+rep=2 mode=0 total_ns=16088089 train_ce=5.107043949
+rep=2 mode=1 total_ns=10998085 train_ce=5.107043949
+valid_base_ce=4.299101127 valid_fused_ce=4.299101127 base_hits=188 fused_hits=188 max_final_weight_diff=0.000000000000 train_unigram_valid_ce=3.264976862
+checkpoint_resume_bit_exact=true

@@ -1,0 +1,1 @@
+generated stage math compiled as host C++ versus original C reference, bit-parity cases=128 cells=135424 loss_checksum_bits=4650257268984502981

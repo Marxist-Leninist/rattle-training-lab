@@ -1,0 +1,47 @@
+0ef3ab4012fe6792ef1587d508ea06adb48fd2ac67fb7ea92dd4f441dc047e6d  parallel.ckpt
+0ef3ab4012fe6792ef1587d508ea06adb48fd2ac67fb7ea92dd4f441dc047e6d  cuda_hand.ckpt
+0ef3ab4012fe6792ef1587d508ea06adb48fd2ac67fb7ea92dd4f441dc047e6d  cuda_translated.ckpt
+0ef3ab4012fe6792ef1587d508ea06adb48fd2ac67fb7ea92dd4f441dc047e6d  host.ckpt
+---host
+backend_init_ns=136946
+rep=0 mode=0 total_ns=17485772 train_ce=4.259324749
+rep=0 mode=1 total_ns=20512606 train_ce=4.259324749
+rep=1 mode=1 total_ns=20675752 train_ce=4.259324749
+rep=1 mode=0 total_ns=17473466 train_ce=4.259324749
+rep=2 mode=0 total_ns=17469583 train_ce=4.259324749
+rep=2 mode=1 total_ns=20534479 train_ce=4.259324749
+valid_base_ce=3.364229423 valid_fused_ce=3.364229423 base_hits=218 fused_hits=218 max_final_weight_diff=0.000000000000 train_unigram_valid_ce=3.191268702
+checkpoint_resume_bit_exact=true
+---cuda_hand
+backend_init_ns=364782312
+rep=0 mode=0 total_ns=16585080 train_ce=4.259324749
+rep=0 mode=1 total_ns=1401761265 train_ce=4.259324749
+rep=1 mode=1 total_ns=1378487588 train_ce=4.259324749
+rep=1 mode=0 total_ns=16595469 train_ce=4.259324749
+rep=2 mode=0 total_ns=16546092 train_ce=4.259324749
+rep=2 mode=1 total_ns=1378388031 train_ce=4.259324749
+valid_base_ce=3.364229423 valid_fused_ce=3.364229423 base_hits=218 fused_hits=218 max_final_weight_diff=0.000000000000 train_unigram_valid_ce=3.191268702
+checkpoint_resume_bit_exact=true
+---cuda_translated
+backend_init_ns=274466187
+rep=0 mode=0 total_ns=16464077 train_ce=4.259324749
+rep=0 mode=1 total_ns=1384800446 train_ce=4.259324749
+rep=1 mode=1 total_ns=1387198410 train_ce=4.259324749
+rep=1 mode=0 total_ns=16311999 train_ce=4.259324749
+rep=2 mode=0 total_ns=16527418 train_ce=4.259324749
+rep=2 mode=1 total_ns=1387170755 train_ce=4.259324749
+valid_base_ce=3.364229423 valid_fused_ce=3.364229423 base_hits=218 fused_hits=218 max_final_weight_diff=0.000000000000 train_unigram_valid_ce=3.191268702
+checkpoint_resume_bit_exact=true
+[SG-PY-PREFLIGHT-OK] driver.py compile
+{
+  "parity_cases": 128,
+  "cells": 135424,
+  "float_bitwise_exact": true,
+  "loss_checksum_bits": 4650257268984502981,
+  "output_sha256": "ec85f464242d7d7b3fb72d57bede69ffd50f0ca01017a82943b0850c9db692aa",
+  "sync_backend_calls": 256,
+  "wall_median_us": 262.502,
+  "wall_min_us": 258.062,
+  "wall_max_us": 273.1
+}
+1 %, 1 MiB

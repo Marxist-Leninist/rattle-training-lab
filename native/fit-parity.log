@@ -1,0 +1,12 @@
+note: this build checks no proof, so no theorem covers it
+fit from=0 update_count=128 train_bytes=131072 timed_ns=12543219 train_ce=4.452566885 valid_ce=3.507938786 valid_hits=190 scored_valid_bytes=1024
+fit from=0 update_count=64 train_bytes=131072 timed_ns=8193977 train_ce=5.107043949 valid_ce=4.299101127 valid_hits=188 scored_valid_bytes=1024
+fit from=64 update_count=64 train_bytes=131072 timed_ns=18539473 train_ce=3.798089822 valid_ce=3.507938786 valid_hits=190 scored_valid_bytes=1024
+PASS: native two-process pipe/file resume exactly matches uninterrupted checkpoint
+Error: Os { code: 17, kind: AlreadyExists, message: "File exists" }
+PASS: existing checkpoint not overwritten
+Error: Custom { kind: Other, error: "stdin byte length did not match RATTLE_EXPECT_TRAIN_BYTES" }
+PASS: truncated stream refused and no checkpoint published
+Error: Custom { kind: Other, error: "RATTLE_EXPECT_TRAIN_BYTES required for stdin" }
+cat: write error: Broken pipe
+PASS: stdin without an explicit expected length refused

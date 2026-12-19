@@ -1,0 +1,6 @@
+  Class:                             ELF64
+  Type:                              EXEC (Executable file)
+  Machine:                           NVIDIA CUDA architecture
+    10: 0000000000000000  1408 FUNC    GLOBAL DEFAULT [<other>: 10]    15 affine_dw
+    11: 0000000000000000  1408 FUNC    GLOBAL DEFAULT [<other>: 10]    16 affine_dx
+    12: 0000000000000000  1024 FUNC    GLOBAL DEFAULT [<other>: 10]    17 affine_fwd

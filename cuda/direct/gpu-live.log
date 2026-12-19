@@ -1,0 +1,59 @@
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'affine_dw' for 'sm_75'
+ptxas info    : Function properties for affine_dw
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 6.613 ms
+ptxas info    : Compiling entry function 'affine_dx' for 'sm_75'
+ptxas info    : Function properties for affine_dx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 5.561 ms
+ptxas info    : Compiling entry function 'affine_fwd' for 'sm_75'
+ptxas info    : Function properties for affine_fwd
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 22 registers, used 0 barriers, 376 bytes cmem[0]
+ptxas info    : Compile time = 3.413 ms
+		Function : affine_dw
+        /*0450*/                   DMUL R8, R8, R16 ;                                  /* 0x0000001008087228 */
+        /*0460*/                   DADD R8, RZ, R8 ;                                   /* 0x00000000ff087229 */
+        /*0470*/                   DMUL R24, R24, R32 ;                                /* 0x0000002018187228 */
+        /*0480*/                   DMUL R12, R12, R22 ;                                /* 0x000000160c0c7228 */
+        /*0490*/                   DADD R8, R8, R24 ;                                  /* 0x0000000008087229 */
+        /*04a0*/                   DMUL R10, R10, R20 ;                                /* 0x000000140a0a7228 */
+        /*04b0*/                   DADD R8, R8, R12 ;                                  /* 0x0000000008087229 */
+        /*04c0*/                   DMUL R14, R14, R18 ;                                /* 0x000000120e0e7228 */
+        /*04d0*/                   DADD R8, R8, R10 ;                                  /* 0x0000000008087229 */
+        /*04e0*/                   DMUL R4, R4, R6 ;                                   /* 0x0000000604047228 */
+        /*04f0*/                   DADD R8, R8, R14 ;                                  /* 0x0000000008087229 */
+        /*0500*/                   DMUL R26, R28, R26 ;                                /* 0x0000001a1c1a7228 */
+        /*0510*/                   DADD R4, R8, R4 ;                                   /* 0x0000000008047229 */
+        /*0520*/                   DMUL R30, R30, R34 ;                                /* 0x000000221e1e7228 */
+        /*0530*/                   DADD R4, R4, R26 ;                                  /* 0x0000000004047229 */
+        /*0540*/                   DADD R30, R30, R4 ;                                 /* 0x000000001e1e7229 */
+		Function : affine_dx
+        /*01d0*/                   DMUL R6, R8, R10 ;                                  /* 0x0000000a08067228 */
+        /*01e0*/                   DADD R6, RZ, R6 ;                                   /* 0x00000000ff067229 */
+        /*0430*/                   DMUL R8, R8, R10 ;                                  /* 0x0000000a08087228 */
+        /*0440*/                   DADD R8, R8, R6 ;                                   /* 0x0000000008087229 */
+        /*0450*/                   DMUL R12, R12, R14 ;                                /* 0x0000000e0c0c7228 */
+        /*0460*/                   DADD R8, R8, R12 ;                                  /* 0x0000000008087229 */
+f9b434e38e7bab1451b33723c205cd7894cb1db1b697d76ebf9540c4ffab969e  affine.ptx
+ede2f0eedb79c9f3ae658c5437af4714348f76952577e7be1773f7522322bc2f  affine.sm75.cubin
+9eef4ad8b4314e98c665b58ae297b771b8f1a211e7c5da51fa737c117da35f18  sass.txt
+NVIDIA GeForce RTX 2060 SUPER, 580.95.05, 0 %, 1 MiB
+c0ed9ec639c91c2ab7786878a52c86f6aadebcb990f4594f26a030872e2fe233  train.bin
+c4194802f43b1b76ab3a1431af26807ac9751378771a367c2a31faa7e16dc917  valid.bin
+output_head_nodes_eliminated=22561 taped_nodes=28570 fused_nodes=6009
+backend_init_ns=382431450
+backend_all_param_grad_max_abs=0.000000000000000 backend_train_sample_loss_max_abs=0.000000000000000
+params=2232 widths=4 byte_vocab=256 context=8 train_data_bytes=8192 validation_data_bytes=4096 scored_validation_bytes=1024 train_tokens=1024 initial_ce=5.558462419 initial_hits=0 grad_max_abs=0.0000000000000 finite_diff_max_abs=0.000000001
+rep=0 mode=0 total_ns=16494264 train_ce=4.259324749
+rep=0 mode=1 total_ns=27557557 train_ce=4.259324749
+rep=1 mode=1 total_ns=27180848 train_ce=4.259324749
+rep=1 mode=0 total_ns=16576196 train_ce=4.259324749
+rep=2 mode=0 total_ns=16676173 train_ce=4.259324749
+rep=2 mode=1 total_ns=27311930 train_ce=4.259324749
+valid_base_ce=3.364229423 valid_fused_ce=3.364229423 base_hits=218 fused_hits=218 max_final_weight_diff=0.000000000000 train_unigram_valid_ce=3.191268702
+checkpoint_resume_bit_exact=true
+0ef3ab4012fe6792ef1587d508ea06adb48fd2ac67fb7ea92dd4f441dc047e6d  direct.ckpt

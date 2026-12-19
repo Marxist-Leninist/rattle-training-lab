@@ -1,0 +1,76 @@
+#![dialect(Rust)]
+const CT: usize = 8;
+const D: usize = 4;
+const V: usize = 256;
+fn hexp(x:f64)->f64 {
+ let s:f64=x/16.0;
+ let mut y:f64=1.0;
+ let mut k:f64=1.0;
+ for i in 1..21 { k*=s/(i as f64); y+=k; }
+ for i in 0..4 { y*=y; }
+ return y;
+}
+fn hln(x:f64)->f64 {
+ let mut r:f64=x;
+ let mut shift:f64=0.0;
+ while r>2.0 { r*=0.5; shift+=0.6931471805599453; }
+ let z:f64=(r-1.0)/(r+1.0);
+ let mut p:f64=z;
+ let mut s:f64=0.0;
+ for j in 0..16 { s+=p/((2*j+1) as f64); p*=z*z; }
+ return shift+2.0*s;
+}
+// Outputs owned by unique indices. Caller barriers are required between stages.
+pub fn logit(p:usize,h:&[f64],w:&[f64],l:&mut[f64]) {
+ let t:usize=p/V;
+ let j:usize=p%V;
+ let mut z:f64=0.0;
+ for i in 0..D { z+=h[t*D+i]*w[i*V+j]; }
+ l[p]=z;
+}
+pub fn row_peak(t:usize,l:&[f64],top:&mut[usize]) {
+ let mut best:usize=0;
+ for j in 1..V {
+  if l[t*V+j]>l[t*V+best] { best=j; }
+ }
+ top[t]=best;
+}
+pub fn row_exp(p:usize,l:&[f64],top:&[usize],e:&mut[f64]) {
+ let t:usize=p/V;
+ e[p]=hexp(l[p]-l[t*V+top[t]]);
+}
+pub fn row_norm(t:usize,l:&[f64],e:&[f64],top:&[usize],y:&[u8],inv:&mut[f64], loss:&mut[f64], hit:&mut[f64]) {
+ let mut z:f64=0.0;
+ for j in 0..V { z+=e[t*V+j]; }
+ let goal:usize=y[t] as usize;
+ loss[t]=hln(z)-(l[t*V+goal]-l[t*V+top[t]]);
+ inv[t]=1.0/z;
+ hit[t]=0.0;
+ if top[t]==goal { hit[t]=1.0; }
+}
+fn grad(p:usize,e:&[f64],inv:&[f64],y:&[u8])->f64 {
+ let t:usize=p/V;
+ let mut target:f64=0.0;
+ if p%V==(y[t] as usize) {target=1.0;}
+ return (e[p]*inv[t]-target)*(1.0/(CT as f64));
+}
+pub fn g_weight(p:usize,h:&[f64],y:&[u8],e:&[f64],inv:&[f64],dw:&mut[f64]) {
+ let j:usize=p%V;
+ let i:usize=p/V;
+ let mut sum:f64=0.0;
+ for t in 0..CT {sum+=grad(t*V+j,e,inv,y)*h[t*D+i];}
+ dw[p]=sum;
+}
+pub fn g_hidden(p:usize,w:&[f64],y:&[u8],e:&[f64],inv:&[f64],dh:&mut[f64]) {
+ let t:usize=p/D;
+ let i:usize=p%D;
+ let mut sum:f64=0.0;
+ for j in 0..V {sum+=grad(t*V+j,e,inv,y)*w[i*V+j];}
+ dh[p]=sum;
+}
+pub fn stats(loss:&[f64],hit:&[f64],s:&mut[f64]) {
+ let mut a:f64=0.0;
+ let mut b:f64=0.0;
+ for t in 0..CT {a+=loss[t];b+=hit[t];}
+ s[0]=a/(CT as f64);s[1]=b;
+}

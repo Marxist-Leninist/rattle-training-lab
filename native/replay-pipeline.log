@@ -1,0 +1,5 @@
+fit from=0 update_count=128 train_bytes=131072 timed_ns=15173363 train_ce=4.452566885 valid_ce=3.507938786 valid_hits=190 scored_valid_bytes=1024
+PASS: replay of captured Hugging Face rows through the proxy matches uninterrupted frozen-file and two-process resume.
+HF relay: relayed bytes do not match expected SHA-256
+Error: Custom { kind: Other, error: "stdin byte length did not match RATTLE_EXPECT_TRAIN_BYTES" }
+PASS: wrong pinned digest is rejected by proxy, partial stream is refused by native fit, no checkpoint published.

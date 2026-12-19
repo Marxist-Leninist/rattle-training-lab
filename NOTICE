@@ -1,0 +1,5 @@
+Rattle Training Lab is an independent experiment, not an Anthropic project.
+It builds against Rattle and AnTT (Copyright 2026 Anthropic PBC), available
+under Apache License 2.0 with exceptions noted by the upstream project:
+https://github.com/anthropics/rattle
+The upstream compiler and datasets are not redistributed in this repository.

@@ -1,0 +1,408 @@
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+use std::{process::ExitCode, fs::{self, File}};
+use std::time::Instant;
+
+const C:usize=8;
+const V:usize=256;
+const POS:usize=1+4*V;
+const Q:usize=POS+4*C;
+const K:usize=Q+16;
+const VV:usize=K+16;
+const OO:usize=VV+16;
+const F1:usize=OO+16;
+const F2:usize=F1+32;
+const HEAD:usize=F2+32;
+const LN0:usize=HEAD+4*V;
+const LN1:usize=LN0+8;
+const LN2:usize=LN1+8;
+const P:usize=LN2+7;
+const CAP:usize=32768;
+fn exp_value(x:f64)->f64{
+ let s=x/16.0;let mut y=1.0;let mut k=1.0;
+ for i in 1..21{k*=s/i as f64;y+=k;}
+ for _ in 0..4{y*=y;}y
+}
+fn ln_value(x:f64)->f64{
+ let mut r=x;let mut shift=0.0;
+ while r>2.0{r*=0.5;shift+=0.6931471805599453;}
+ let z=(r-1.0)/(r+1.0);let mut p=z;let mut s=0.0;
+ for j in 0..16{s+=p/(2*j+1) as f64;p*=z*z;}
+ shift+2.0*s
+}
+struct Tape {
+    n: usize,
+    x: [f64; CAP], dx: [f64; CAP],
+    a: [usize; CAP], b: [usize; CAP],
+    da: [f64; CAP], db: [f64; CAP],
+}
+impl Tape {
+    fn new(w: &[f64; P]) -> Self {
+        let mut t = Self { n: P+1, x: [0.0; CAP], dx: [0.0; CAP],
+            a: [0; CAP], b: [0; CAP], da: [0.0; CAP], db: [0.0; CAP] };
+        for i in 0..P { t.x[i+1] = w[i]; }
+        t
+    }
+    fn reset(&mut self, w: &[f64; P]) {
+        for i in 1..self.n { self.dx[i] = 0.0; }
+        for i in 0..P { self.x[i+1] = w[i]; }
+        self.n = P+1;
+    }
+    fn node(&mut self, x: f64, a: usize, da: f64, b: usize, db: f64) -> usize {
+        let i = self.n; self.n += 1;
+        self.x[i] = x; self.a[i] = a; self.b[i] = b; self.da[i] = da; self.db[i] = db;
+        i
+    }
+    fn add(&mut self, a: usize, b: usize) -> usize { self.node(self.x[a]+self.x[b],a,1.0,b,1.0) }
+    fn sub(&mut self, a: usize, b: usize) -> usize { self.node(self.x[a]-self.x[b],a,1.0,b,-1.0) }
+    fn mul(&mut self, a: usize, b: usize) -> usize { self.node(self.x[a]*self.x[b],a,self.x[b],b,self.x[a]) }
+    fn scale(&mut self, a: usize, k: f64) -> usize { self.node(self.x[a]*k,a,k,0,0.0) }
+    fn shift(&mut self, a: usize, k: f64) -> usize { self.node(self.x[a]+k,a,1.0,0,0.0) }
+    fn div(&mut self, a: usize, b: usize) -> usize {
+        let inv = 1.0/self.x[b]; let z = self.x[a]*inv;
+        self.node(z,a,inv,b,-z*inv)
+    }
+    fn root(&mut self, a: usize) -> usize {
+        let mut y = 1.0;
+        for _ in 0..24 { y = (y + self.x[a]/y)*0.5; }
+        self.node(y,a,0.5/y,0,0.0)
+    }
+    fn exp(&mut self,a:usize)->usize{let y=exp_value(self.x[a]);self.node(y,a,y,0,0.0)}
+    fn ln(&mut self,a:usize)->usize{let x=self.x[a];self.node(ln_value(x),a,1.0/x,0,0.0)}
+    fn relu(&mut self, a: usize) -> usize { if self.x[a] > 0.0 { a } else { 0 } }
+    fn backward(&mut self, loss: usize) {
+        self.dx[loss] = 1.0;
+        self.backward_seeded();
+    }
+    fn backward_seeded(&mut self){
+        let mut i = self.n;
+        while i > P+1 {
+            i -= 1;
+            let g = self.dx[i]; let a = self.a[i]; let b = self.b[i];
+            if a != 0 { self.dx[a] += g*self.da[i]; }
+            if b != 0 { self.dx[b] += g*self.db[i]; }
+        }
+    }
+}
+fn norm(g: &mut Tape, x: [usize; 4], offset: usize) -> [usize; 4] {
+    let mut sum = 0;
+    for i in 0..4 { sum = g.add(sum,x[i]); }
+    let mean = g.scale(sum,0.25);
+    let mut centered = [0; 4]; let mut ss = 0;
+    for i in 0..4 { centered[i] = g.sub(x[i],mean); let square = g.mul(centered[i],centered[i]); ss = g.add(ss,square); }
+    let variance = g.scale(ss,0.25); let guarded = g.shift(variance,0.0001); let stdev = g.root(guarded);
+    let mut y = [0; 4];
+    for i in 0..4 { let u = g.div(centered[i],stdev); let v = g.mul(u,offset+i); y[i] = g.add(v,offset+4+i); }
+    y
+}
+fn mm<const I: usize, const J: usize>(g: &mut Tape, x: [usize; I], offset: usize) -> [usize; J] {
+    let mut y = [0; J];
+    for j in 0..J {
+        for i in 0..I { let p = g.mul(x[i],offset+i*J+j); y[j] = g.add(y[j],p); }
+    }
+    y
+}
+fn hidden(g:&mut Tape, seq:[usize;C])->[[usize;4];C] {
+    let mut x = [[0; 4]; C]; let mut q = x; let mut k = x; let mut v = x;
+    for t in 0..C {
+        for i in 0..4 { x[t][i] = g.add(1+4*seq[t]+i,POS+4*t+i); }
+        let u = norm(g,x[t],LN0);
+        q[t] = mm::<4,4>(g,u,Q); k[t] = mm::<4,4>(g,u,K); v[t] = mm::<4,4>(g,u,VV);
+    }
+    let mut hs=[[0;4];C];
+    for t in 0..C {
+        let n = t+1;
+        let mut joined = [0; 4];
+        for h in 0..2 {
+            let d = h*2; let mut score = [0; C];
+            for j in 0..n {
+                let u = g.mul(q[t][d],k[j][d]); let v2 = g.mul(q[t][d+1],k[j][d+1]);
+                let a = g.add(u,v2); score[j] = g.scale(a,0.7071067811865475244);
+
+            }
+            let mut max = g.x[score[0]];
+            for j in 1..n { if g.x[score[j]] > max { max = g.x[score[j]]; } }
+            let mut denom = 0; let mut weight = [0; C];
+            for j in 0..n { let u = g.shift(score[j],-max); weight[j] = g.exp(u); denom = g.add(denom,weight[j]); }
+            for j in 0..n {
+                let p = g.div(weight[j],denom);
+                for i in d..d+2 { let u = g.mul(p,v[j][i]); joined[i] = g.add(joined[i],u); }
+            }
+        }
+        let mix = mm::<4,4>(g,joined,OO);
+        let mut res = [0; 4];
+        for i in 0..4 { res[i] = g.add(x[t][i],mix[i]); }
+        let u = norm(g,res,LN1); let mut h = mm::<4,8>(g,u,F1);
+        for i in 0..8 { h[i] = g.relu(h[i]); }
+        let f = mm::<8,4>(g,h,F2);
+        for i in 0..4 { res[i] = g.add(res[i],f[i]); }
+        hs[t]=norm(g,res,LN2);
+    }
+    hs
+}
+fn window(spool:&[u8], at:usize)->([usize;C],[usize;C]){
+ let mut x=[0;C];let mut y=[0;C];
+ for t in 0..C {x[t]=spool[at+t] as usize;y[t]=spool[at+t+1] as usize;}
+ (x,y)
+}
+fn init()->[f64;P]{
+ let mut w=[0.0;P];let mut r=20261219u64;
+ for i in 0..LN0-1{
+  r=r.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+  w[i]=(((r>>48) as f64)/65535.0-0.5)*0.16;
+ }
+ for o in [LN0,LN1,LN2] {for j in 0..4 {w[o-1+j]=1.0;}}
+ w
+}
+fn grads(g:&mut Tape,w:&[f64;P],seq:[usize;C],y:[usize;C],fused:bool,back:bool)->(f64,usize){
+ g.reset(w);
+ let h=hidden(g,seq);
+ let mut hit=0;let mut loss=0.0;
+ if fused {
+  for t in 0..C {
+   let mut l=[0.0;V];
+   let mut a=[0.0;4];
+   for i in 0..4 {a[i]=g.x[h[t][i]];}
+   let mut top=0;
+   // Same projection accumulation order as scalar tape.
+   for j in 0..V {
+    let mut z=0.0;
+    for i in 0..4 {z+=a[i]*g.x[HEAD+i*V+j];}
+    l[j]=z;if z>l[top]{top=j;}
+   }
+   if top==y[t]{hit+=1;}
+   let mut m=[0.0;V];let mut z=0.0;
+   for j in 0..V {m[j]=exp_value(l[j]-l[top]);z+=m[j];}
+   loss+=ln_value(z)-(l[y[t]]-l[top]);
+   if back {
+    let inv=1.0/z;
+    for j in 0..V {
+     let d=(m[j]*inv-(if j==y[t]{1.0}else{0.0}))*(1.0/C as f64);
+     for i in 0..4 {
+      let off=HEAD+i*V+j;
+      g.dx[off]+=d*a[i];g.dx[h[t][i]]+=d*g.x[off];
+     }
+    }
+   }
+  }
+  if back{g.backward_seeded();}
+  (loss/C as f64,hit)
+ } else {
+  let mut all=0;
+  for t in 0..C {
+   let l=mm::<4,V>(g,h[t],HEAD);let mut top=0;
+   for j in 1..V{if g.x[l[j]]>g.x[l[top]]{top=j;}}
+   if top==y[t]{hit+=1;}
+   let m=g.x[l[top]];let mut z=0;
+   for j in 0..V{let shifted=g.shift(l[j],-m);let p=g.exp(shifted);z=g.add(z,p);}
+   let lz=g.ln(z);let expected=g.shift(l[y[t]],-m);
+   let tce=g.sub(lz,expected);all=g.add(all,tce);
+  }
+  let loss_node=g.scale(all,1.0/C as f64);
+  if back{g.backward(loss_node);}
+  (g.x[loss_node],hit)
+ }
+}
+fn max(x:f64,y:f64)->f64{if x>y{x}else{y}}
+fn abs(x:f64)->f64{if x<0.0{-x}else{x}}
+fn train(g:&mut Tape,w:&mut[f64;P],spool:&[u8],begin:usize,end:usize,fused:bool)->f64{
+ let mut ce=0.0;
+ for step in begin..end{
+  let at=((step as u64).wrapping_mul(104729).wrapping_add(1618033)%(spool.len()-C) as u64) as usize;
+  let (x,y)=window(spool,at);let (loss,_)=grads(g,w,x,y,fused,true);ce+=loss;
+  // Identical fixed learning rate and clipping for both arithmetic paths.
+  for i in 0..P {let d=g.dx[i+1];let bounded=if d>1.0{1.0}else if d< -1.0{-1.0}else{d};w[i]-=0.07*bounded;}
+ }
+ ce/(end-begin) as f64
+}
+fn validate(g:&mut Tape,w:&[f64;P],valid:&[u8])->(f64,usize){
+ let mut sum=0.0;let mut correct=0;
+ for row in 0..128 {
+  let (x,y)=window(valid,(valid.len()-C)*row/128);
+  let (ce,h)=grads(g,w,x,y,true,false);sum+=ce;correct+=h;
+ }
+ (sum/128.0,correct)
+}
+fn save(w:&[f64;P],step:usize,path:&str)->io::Result<()>{
+ let mut f=File::create(path)?;
+ f.write_all(b"RATTF001")?;f.write_all(&(step as u64).to_le_bytes())?;
+ f.write_all(&(P as u64).to_le_bytes())?;
+ for x in w{f.write_all(&x.to_le_bytes())?;}
+ f.flush()
+}
+fn read64(a:&[u8],i:usize)->u64{
+ let mut p=[0u8;8];p.copy_from_slice(&a[i..i+8]);u64::from_le_bytes(p)
+}
+fn load(path:&str)->io::Result<([f64;P],usize)>{
+ let a=fs::read(path)?;assert!(a.len()==24+P*8&&&a[..8]==b"RATTF001");
+ assert!(read64(&a,16)==P as u64);
+ let mut w=[0.0;P];for i in 0..P {w[i]=f64::from_bits(read64(&a,24+8*i));}
+ Ok((w,read64(&a,8) as usize))
+}
+fn verify_gradient(g:&mut Tape,w:&[f64;P],train:&[u8])->(f64,f64){
+ let (x,y)=window(train,13);
+ let (a,_)=grads(g,w,x,y,false,true);let taped_n=g.n;
+ let mut d=[0.0;P];d.copy_from_slice(&g.dx[1..P+1]);
+ let (b,_)=grads(g,w,x,y,true,true);let fused_n=g.n;assert!(taped_n-fused_n==C*(V*(2*4+3)+4)+1);println!("output_head_nodes_eliminated={} taped_nodes={} fused_nodes={}",taped_n-fused_n,taped_n,fused_n);assert!(abs(a-b)<1e-12);
+ let mut parity=0.0;
+ for i in 0..P {parity=max(parity,abs(d[i]-g.dx[i+1]));}
+ assert!(parity<1e-11);
+ let mut err=0.0;
+ for i in [4*x[0],POS-1,Q-1,K+2,VV+7,OO-1,F1+3,F2+7,HEAD+y[0]-1,LN0-1,LN1+7,LN2+2]{
+  let mut w1=*w;let mut w2=*w;w1[i]+=1e-5;w2[i]-=1e-5;
+  let plus=grads(g,&w1,x,y,true,false).0;let minus=grads(g,&w2,x,y,true,false).0;
+  err=max(err,abs((plus-minus)/2e-5-d[i]));
+ }
+ assert!(err<2e-6);
+ (parity,err)
+}
+// "-" consumes a non-seekable relay stream. Buffer to EOF for the same
+// deterministic sample schedule and exact resume as a normal file.
+fn input(path:&str)->io::Result<Vec<u8>>{
+ if path!="-" {return fs::read(path);}
+ let mut bytes=Vec::new();
+ io::stdin().lock().read_to_end(&mut bytes)?;
+ Ok(bytes)
+}
+const MAX_INPUT:usize=64*1024*1024;
+const AT_FDCWD:u32=4294967196;
+fn limited(reader:&mut impl Read,limit:usize,exact:bool)->io::Result<Vec<u8>>{
+ let mut result=if exact{Vec::with_capacity(limit)}else{Vec::new()};
+ let mut buf=[0u8;16384];
+ loop{
+  let n=match reader.read(&mut buf){Ok(n)=>n,Err(e) if e.kind()==io::ErrorKind::Interrupted=>continue, Err(e)=>return Err(e)};
+  if n==0{break;}
+  if n>limit-result.len(){return Err(io::Error::other("input exceeded byte limit"));}
+  result.extend_from_slice(&buf[..n]);
+ }
+ if exact&&result.len()!=limit{return Err(io::Error::other("stdin byte length did not match RATTLE_EXPECT_TRAIN_BYTES"));}
+ Ok(result)
+}
+// Local accident detection only, not a cryptographic authenticator.
+fn identify(data:&[u8])->u64{
+ let mut x=14695981039346656037u64;
+ for b in data{x=(x^(*b as u64)).wrapping_mul(1099511628211);}
+ x
+}
+fn load_fit(path:&str,train:&[u8])->io::Result<([f64;P],usize)>{
+ let mut f=File::open(path)?;
+ let b=limited(&mut f,40+P*8,true)?;
+ if &b[..8]!=b"RATTF002"||read64(&b,16)!=P as u64||read64(&b,24)!=train.len() as u64||read64(&b,32)!=identify(train){
+  return Err(io::Error::other("resume checkpoint format or training stream does not match"));
+ }
+ let mut w=[0.0;P];
+ for i in 0..P{
+  let x=f64::from_bits(read64(&b,40+8*i));
+  if x!=x||abs(x)>1e6 {return Err(io::Error::other("invalid checkpoint parameter"));}
+  w[i]=x;
+ }
+ Ok((w,read64(&b,8) as usize))
+}
+fn c_path(path:&str)->io::Result<Vec<u8>>{
+ if path.is_empty()||path.as_bytes().contains(&0){return Err(io::Error::other("invalid output path"));}
+ let mut v=path.as_bytes().to_vec();v.push(0);Ok(v)
+}
+fn atomic_checkpoint(w:&[f64;P],step:usize,train:&[u8],path:&str)->io::Result<()>{
+ use std::os::linux;
+ let dst=c_path(path)?;
+ let stage=c_path(&format!("{}.partial.{}",path,linux::getpid()))?;
+ let mut b=Vec::with_capacity(40+8*P);
+ b.extend_from_slice(b"RATTF002");
+ for f in [step as u64,P as u64,train.len() as u64,identify(train)]{b.extend_from_slice(&f.to_le_bytes());}
+ for x in w{b.extend_from_slice(&x.to_le_bytes());}
+ // O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC. The temporary is on same filesystem.
+ let fd=linux::open(&stage,0x800c1,0o600);
+ if fd<0{return Err(io::Error::from_raw_os_error((-fd) as i32));}
+ let handle=fd as u32;let mut offset=0;let mut failure=0;
+ while offset<b.len(){
+  let result=linux::write(handle,&b[offset..]);
+  if result== -4{continue;}
+  if result<=0 {failure=if result==0 {5}else{(-result) as i32};break;}
+  offset+=result as usize;
+ }
+ if failure==0{
+  loop{let r=linux::fsync(handle);if r== -4 {continue;} if r<0{failure=(-r) as i32;}break;}
+ }
+ let closed=unsafe{linux::close(handle)};
+ if failure==0&&closed<0{failure=(-closed) as i32;}
+ if failure==0{
+  // Linux RENAME_NOREPLACE, no race between an existence test and publish.
+  let r=linux::renameat2(AT_FDCWD,&stage,AT_FDCWD,&dst,1);
+  if r<0{failure=(-r) as i32;}
+ }
+ if failure!=0{let _=linux::unlink(&stage);return Err(io::Error::from_raw_os_error(failure));}
+ Ok(())
+}
+fn fit(args:&[String])->io::Result<ExitCode>{
+ if args.len()<4||args.len()>5||args[1]=="-"{
+  return Err(io::Error::other("usage: train fit TRAIN VALID ADDITIONAL_STEPS OUTPUT [RESUME]; only TRAIN may be stdin"));
+ }
+ let steps=match args[2].parse::<usize>(){Ok(n) if n>0&&n<=16384=>n,_=>return Err(io::Error::other("additional steps must be 1..16384"))};
+ let tr=if args[0]=="-"{
+  let text=match std::env::var("RATTLE_EXPECT_TRAIN_BYTES"){Ok(v)=>v,Err(_)=>return Err(io::Error::other("RATTLE_EXPECT_TRAIN_BYTES required for stdin"))};
+  let expected=match text.parse::<usize>(){Ok(v) if v>C&&v<=MAX_INPUT=>v,_=>return Err(io::Error::other("expected stdin bytes must be between 9 and 67108864"))};
+  limited(&mut io::stdin().lock(),expected,true)?
+ } else {
+  limited(&mut File::open(&args[0])?,MAX_INPUT,false)?
+ };
+ let va=limited(&mut File::open(&args[1])?,MAX_INPUT,false)?;
+ if tr.len()<=C||va.len()<=C{return Err(io::Error::other("train and validation require at least nine bytes each"));}
+ let (mut w,from)=if args.len()==5{load_fit(&args[4],&tr)?}else{(init(),0)};
+ if from>100000000-steps{return Err(io::Error::other("checkpoint step exceeds safety cap"));}
+ let mut g=Tape::new(&w);let start=Instant::now();
+ let ce=train(&mut g,&mut w,&tr,from,from+steps,true);
+ let ns=start.elapsed().as_nanos();
+ let (val,hits)=validate(&mut g,&w,&va);
+ atomic_checkpoint(&w,from+steps,&tr,&args[3])?;
+ println!("fit from={} update_count={} train_bytes={} timed_ns={} train_ce={:.9} valid_ce={:.9} valid_hits={} scored_valid_bytes={}",from,steps,tr.len(),ns,ce,val,hits,128*C);
+ Ok(ExitCode::SUCCESS)
+}
+
+fn main()->io::Result<ExitCode>{
+ let args:Vec<String>=std::env::args().collect();
+ if args.len()>1 && args[1]=="fit" {return fit(&args[2..]);}
+ benchmark(&args)
+}
+#[inline(never)]
+fn benchmark(args:&[String])->io::Result<ExitCode>{
+ assert!(args.len()==5);
+ assert!(args[1]!="-"||args[2]!="-");
+ let tr=input(&args[1])?;let va=input(&args[2])?;let steps=args[3].parse::<usize>().unwrap();
+ assert!(tr.len()>C+13 && va.len()>C && steps>=32 && steps<=16384);
+ let w0=init();let mut g=Tape::new(&w0);
+ let (gp,fd)=verify_gradient(&mut g,&w0,&tr);
+ let init=validate(&mut g,&w0,&va);
+ println!("params={} widths={} byte_vocab={} context={} train_data_bytes={} validation_data_bytes={} scored_validation_bytes={} train_tokens={} initial_ce={:.9} initial_hits={} grad_max_abs={:.13} finite_diff_max_abs={:.9}",
+  P,4,V,C,tr.len(),va.len(),C*128,steps*C,init.0,init.1,gp,fd);
+ let mut base=[0.0;P];let mut fast=base;let mut times=[[0u128;3];2];
+ for rep in 0..3{
+  for order in 0..2{
+   let mode=(rep+order)%2; let mut w=w0;
+   let start=Instant::now();let t=train(&mut g,&mut w,&tr,0,steps,mode==1);
+   let ns=start.elapsed().as_nanos();times[mode][rep]=ns;
+   if mode==0{base=w;}else{fast=w;}
+   println!("rep={} mode={} total_ns={} train_ce={:.9}",rep,mode,ns,t);
+  }
+ }
+ let mut e=0.0;for i in 0..P{e=max(e,abs(base[i]-fast[i]));}
+ assert!(e<1e-9);
+ let va0=validate(&mut g,&base,&va);let va1=validate(&mut g,&fast,&va);
+ assert!(abs(va0.0-va1.0)<1e-9);
+ let mut hist=[0usize;V];for b in &tr{hist[*b as usize]+=1;}
+ let mut uni=0.0;
+ for row in 0..128{
+  let (_,y)=window(&va,(va.len()-C)*row/128);
+  for t in y{uni+=ln_value((tr.len()+V) as f64/(hist[t]+1) as f64);}
+ }
+ println!("valid_base_ce={:.9} valid_fused_ce={:.9} base_hits={} fused_hits={} max_final_weight_diff={:.12} train_unigram_valid_ce={:.9}",
+  va0.0,va1.0,va0.1,va1.1,e,uni/(128*C) as f64);
+ let path=&args[4];let mut replay=w0;
+ train(&mut g,&mut replay,&tr,0,steps/2,true);
+ save(&replay,steps/2,path)?;
+ let(mut resume,pos)=load(path)?;assert!(pos==steps/2);
+ train(&mut g,&mut resume,&tr,pos,steps,true);
+ for i in 0..P{assert!(resume[i].to_bits()==fast[i].to_bits());}
+ save(&fast,steps,path)?;
+ println!("checkpoint_resume_bit_exact=true");
+ Ok(ExitCode::SUCCESS)
+}

@@ -1,0 +1,56 @@
+#![dialect(Rust)]
+const CT: usize = 8;
+const D: usize = 4;
+const V: usize = 256;
+fn hexp(x:f64)->f64 {
+ let s:f64=x/16.0;
+ let mut y:f64=1.0;
+ let mut k:f64=1.0;
+ for i in 1..21 { k*=s/(i as f64); y+=k; }
+ for i in 0..4 { y*=y; }
+ return y;
+}
+fn hln(x:f64)->f64 {
+ let mut r:f64=x;
+ let mut shift:f64=0.0;
+ while r>2.0 { r*=0.5; shift+=0.6931471805599453; }
+ let z:f64=(r-1.0)/(r+1.0);
+ let mut p:f64=z;
+ let mut s:f64=0.0;
+ for j in 0..16 { s+=p/((2*j+1) as f64); p*=z*z; }
+ return shift+2.0*s;
+}
+pub fn output_head(h:&[f64], w:&[f64], y:&[u8],
+                   dh:&mut[f64], dw:&mut[f64], stat:&mut[f64]) {
+ stat[0]=0.0;stat[1]=0.0;
+ for i in 0..CT*D {dh[i]=0.0;}
+ for i in 0..D*V {dw[i]=0.0;}
+ for t in 0..CT {
+  let mut a:[f64;V]=[0.0;V];
+  let mut m:[f64;V]=[0.0;V];
+  let mut z:f64=0.0;
+  let mut top:usize=0;
+  let yt:usize=y[t] as usize;
+  for j in 0..V {
+   let mut s:f64=0.0;
+   for i in 0..D {s+=h[t*D+i]*w[i*V+j];}
+   a[j]=s;
+   if s>a[top] {top=j;}
+  }
+  if top==yt {stat[1]+=1.0;}
+  for j in 0..V {m[j]=hexp(a[j]-a[top]);z+=m[j];}
+  stat[0]+=hln(z)-(a[yt]-a[top]);
+  let inv:f64=1.0/z;
+  for j in 0..V {
+   let mut target:f64=0.0;
+   if j==yt {target=1.0;}
+   let d:f64=(m[j]*inv-target)*(1.0/(CT as f64));
+   for i in 0..D {
+    let k:usize=i*V+j;
+    dw[k]+=d*h[t*D+i];
+    dh[t*D+i]+=d*w[k];
+   }
+  }
+ }
+ stat[0]/=CT as f64;
+}

@@ -1,0 +1,25 @@
+#![dialect(Rust)]
+// Maps X[8,4] W[4,256] -> Z[8,256] without a bias.
+pub fn affine_fwd(x:&[f64;32], w:&[f64;1024], z:&mut[f64;2048]) {
+ for lane in 0..2048 {
+  let mut s:f64=0.0;
+  for j in 0..4 {s+=x[(lane/256)*4+j]*w[j*256+lane%256];}
+  z[lane]=s;
+ }
+}
+// Maps D=dLoss/dZ and W to dLoss/dX.
+pub fn affine_dx(d:&[f64;2048], w:&[f64;1024], out:&mut[f64;32]) {
+ for lane in 0..32 {
+  let mut s:f64=0.0;
+  for j in 0..256 {s+=d[(lane/4)*256+j]*w[(lane%4)*256+j];}
+  out[lane]=s;
+ }
+}
+// Maps X and D=dLoss/dZ to dLoss/dW.
+pub fn affine_dw(x:&[f64;32], d:&[f64;2048], out:&mut[f64;1024]) {
+ for lane in 0..1024 {
+  let mut s:f64=0.0;
+  for j in 0..8 {s+=d[j*256+lane%256]*x[j*4+lane/256];}
+  out[lane]=s;
+ }
+}

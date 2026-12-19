@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.head_work.crate.needs as needs
+
+pub baseline_head_nodes {𝓁} : needs.baseline_head_nodes-needs {𝓁}
+baseline_head_nodes = record {
+  overflow_mul-result = λ known. grind_qf;
+  overflow_add-result = λ known. grind_qf;
+  overflow_mul-result-2 = λ known. grind_qf;
+  overflow_add-result-2 = λ known. grind_qf;
+  overflow_mul-result-3 = λ known. grind_qf;
+  overflow_add-result-3 = λ known. grind_qf;
+  returns = λ known. grind_qf;
+}
+
+pub fused_head_nodes {𝓁} : needs.fused_head_nodes-needs {𝓁}
+fused_head_nodes = record { returns = λ known. grind_qf }

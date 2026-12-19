@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Language Speed Benchmarks | SG</title>
+<style>
+:root{--bg:#07131c;--panel:#0f202a;--line:#254054;--text:#edf7fd;--quiet:#afc6d6;--accent:#79e2ca;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#f0f7fb;--panel:#fff;--line:#cadde8;--text:#102a3b;--quiet:#38576a;--accent:#006652;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1090px;margin:auto;padding:40px 20px 60px}h1{line-height:1.05;font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-.06em;margin:.1em 0 .21em}h2{font-size:1.35rem;line-height:1.2;margin:0 0 .35em}p{margin:.6em 0 1em}.muted{color:var(--quiet)}.eyebrow,.tag{font-size:.76rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}.intro{max-width:73ch;font-size:1.04rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 14px}.card{border:1px solid var(--line);border-radius:14px;padding:17px;background:var(--panel);min-width:0}.wide{margin:14px 0}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.87rem;font-variant-numeric:tabular-nums}th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}thead{color:var(--quiet)}thead th{font-size:.75rem}td:nth-child(2){color:var(--accent);font-weight:700}tbody tr:last-child td{border-bottom:0}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}button{background:var(--accent);color:#071c18;border:0;border-radius:8px;padding:9px 15px;font-weight:800;font-size:inherit;cursor:pointer}button:disabled{opacity:.65;cursor:wait}@media(prefers-color-scheme:light){button{color:#fff}}input{max-width:100%}pre{min-height:46px;padding:9px 13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}details{padding:10px 0;border-top:1px solid var(--line);margin-top:14px}summary{cursor:pointer;font-weight:700}code{color:var(--accent)}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips span{border:1px solid var(--line);border-radius:15px;padding:2px 8px;font-size:.79rem;color:var(--quiet)}@media(max-width:780px){main{padding:26px 12px 45px}.grid{grid-template-columns:1fr}.card{padding:13px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">SG research · reproducible CPU tests</div>
+<h1>Language speed<br>benchmarks</h1>
+<p class="intro">Two verified workloads, one Linux Xeon core, and the same expected output for every implementation. Near the top, timings overlap. A faster implementation is not proof of a faster language.</p>
+<div class="chips"><span>Xeon Platinum 8370C</span><span>5 runs per row</span><span>One CPU core per measured batch</span><span>Native CLI elapsed time</span></div>
+</header>
+<div class="grid">
+<section class="card" aria-labelledby="newline">
+<div class="tag">Workload 01 · byte scan</div>
+<h2 id="newline">Count newlines in 48 MiB</h2>
+<p class="muted">50,331,677 bytes; expected count <strong>196,412</strong>. Includes process startup, warm page-cache reads and the printed answer. Five interleaved trials on logical CPU 2.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Implementation</th><th scope="col">Median ms</th><th scope="col">Min ms</th><th scope="col">Max ms</th></tr></thead><tbody><tr><td>C-explicit-AVX2</td><td>20.431</td><td>14.154</td><td>111.583</td></tr><tr><td>Assembly-AVX2-C-driver</td><td>21.165</td><td>16.463</td><td>47.777</td></tr><tr><td>C-explicit-SIMD128</td><td>23.034</td><td>17.035</td><td>24.556</td></tr><tr><td>Rattle-SIMD-explicit-O3</td><td>24.937</td><td>14.791</td><td>31.528</td></tr><tr><td>Rust-loop</td><td>28.439</td><td>18.058</td><td>77.833</td></tr><tr><td>Rattle-SWAR</td><td>38.456</td><td>30.343</td><td>52.211</td></tr><tr><td>C-auto-vec</td><td>42.002</td><td>31.383</td><td>58.079</td></tr><tr><td>C++-same-loop</td><td>45.852</td><td>30.077</td><td>83.502</td></tr><tr><td>C++-std-count</td><td>73.236</td><td>55.083</td><td>184.623</td></tr><tr><td>C-scalar-control</td><td>89.249</td><td>60.953</td><td>102.985</td></tr><tr><td>Python-C-builtin</td><td>108.805</td><td>82.061</td><td>164.814</td></tr><tr><td>Rattle-byte-loop</td><td>367.739</td><td>259.825</td><td>604.648</td></tr><tr><td>Node-JavaScript-loop</td><td>403.584</td><td>295.449</td><td>548.903</td></tr><tr><td>Python-byte-loop</td><td>9,623.003</td><td>7,518.311</td><td>12,320.302</td></tr></tbody></table></div>
+<p class="muted">Rattle SIMD128 and C SIMD128 use the same vector width. The hand-coded assembly inner loop uses AVX2 and a C wrapper. Python’s <code>bytes.count</code> runs native library code; its separate byte loop is interpreted.</p>
+</section>
+<section class="card" aria-labelledby="compute">
+<div class="tag">Workload 02 · integer arithmetic</div>
+<h2 id="compute">Run 4,194,304 dependent steps</h2>
+<p class="muted">A wrapping 32-bit recurrence starting from seed <strong>7163</strong>, summing the high byte after each step. Expected checksum <strong>535,072,077</strong>. Same elapsed-time protocol and logical CPU 2.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Implementation</th><th scope="col">Median ms</th><th scope="col">Min ms</th><th scope="col">Max ms</th></tr></thead><tbody><tr><td>Rust</td><td>9.311</td><td>4.617</td><td>12.266</td></tr><tr><td>Rattle</td><td>12.416</td><td>9.926</td><td>18.969</td></tr><tr><td>C</td><td>13.010</td><td>10.357</td><td>14.292</td></tr><tr><td>Assembly-scalar</td><td>14.301</td><td>13.122</td><td>15.541</td></tr><tr><td>C++</td><td>16.206</td><td>11.810</td><td>75.589</td></tr><tr><td>Node</td><td>227.897</td><td>182.467</td><td>351.913</td></tr><tr><td>Python</td><td>1,923.103</td><td>1,555.667</td><td>2,184.880</td></tr></tbody></table></div>
+<p class="muted">A second workload changes the order. In this batch Rust led the measured recurrence and Rattle finished close to C. This serial recurrence does not measure parallel or ML performance.</p>
+</section>
+</div>
+<section class="card wide" aria-labelledby="try">
+<div class="tag">Your device · browser kernel only</div>
+<h2 id="try">Try the newline scan in your browser</h2>
+<p class="muted">This times the JavaScript scan of bytes already in memory, not a native program or disk I/O. The default synthetic fixture has the same size as the native fixture but different bytes. Optionally choose your own file (up to 64 MiB). Files stay in this tab; no upload and no network requests.</p>
+<div class="controls"><button id="run" type="button">Run 7 scans</button><label for="fixture">Optional local file:</label><input id="fixture" type="file"></div>
+<pre id="output" role="status" aria-live="polite">Ready.</pre>
+</section>
+<section class="card wide" aria-labelledby="run-d">
+<div class="tag">Separate runner · 7 verified runs</div><h2 id="run-d">Newline scan with D</h2>
+<p class="muted">Ubuntu GitHub Actions runner, 50,331,677 deterministic bytes and 196,222 line feeds. Same input for all rows here, different machine and byte sequence to the first table. Don’t combine their scores. D uses GDC -O3. <a href="https://github.com/Marxist-Leninist/rattle/actions/runs/50548286785">Run and build logs</a></p>
+<div class="scroll"><table><thead><tr><th scope="col">Implementation</th><th scope="col">Median ms</th><th scope="col">Min ms</th><th scope="col">Max ms</th></tr></thead><tbody><tr><td>Assembly-AVX2-C-driver</td><td>5.607</td><td>5.513</td><td>5.739</td></tr><tr><td>Rattle-SIMD-explicit-O3</td><td>5.629</td><td>5.497</td><td>5.836</td></tr><tr><td>Rust-loop</td><td>10.531</td><td>10.462</td><td>10.793</td></tr><tr><td>C++-std-count</td><td>16.877</td><td>16.744</td><td>16.949</td></tr><tr><td>C-auto-vec</td><td>16.926</td><td>16.818</td><td>17.089</td></tr><tr><td>C++-same-loop</td><td>16.996</td><td>16.803</td><td>17.040</td></tr><tr><td>D-loop</td><td>19.620</td><td>19.270</td><td>19.883</td></tr><tr><td>C-scalar-control</td><td>36.101</td><td>35.752</td><td>40.579</td></tr><tr><td>Python-C-builtin</td><td>55.383</td><td>54.492</td><td>56.278</td></tr><tr><td>Rattle-byte-loop</td><td>210.815</td><td>210.166</td><td>220.256</td></tr><tr><td>Rattle-SWAR</td><td>846.832</td><td>844.667</td><td>853.002</td></tr><tr><td>Python-byte-loop</td><td>3,360.543</td><td>3,297.495</td><td>3,516.392</td></tr></tbody></table></div></section>
+<section class="card wide" aria-labelledby="method">
+<div class="tag">What was verified</div><h2 id="method">Method and limits</h2>
+<p class="muted">GCC/G++ 14.2, Rust 1.85.1, CPython 3.12.16, Node 24.24, GNU assembler 2.44, and Rattle at <code>3237c1496</code>. D was measured on a separate runner below. Go was not measured. A separate seven-run batch on core 4 changed the order near the top: Rattle SIMD128 18.01 ms, hand AVX2 21.02 ms, C AVX2 23.56 ms. Compare ranges rather than treating small differences as stable.</p>
+<details><summary>Build and proof measurements</summary>
+<p>Example one-off builds: GCC C 0.242 s, G++ 0.356 s, Rust 0.389 s, C-plus-assembly wrapper 0.133 s, Rattle SIMD build 2.423 s. This is compiler invocation time on the test host, not incremental build guidance. The separately checked Rattle AnTT scalar count-step proof took 3.386 s. It establishes when one byte increments the tally and when it cannot overflow; it does not prove the tested SIMD path, native I/O, or process timings.</p></details>
+<details><summary>Test inputs and reproducibility</summary>
+<p>The native newline fixture is Python 3.12 <code>random.Random(713).randbytes(48*1024**2+29)</code>. Each executable passed 13 extra edge fixtures, including empty input and tails around word sizes and read boundaries. Native recurrence uses <code>x = (x * 1664525 + 1013904223) mod 2^32</code>; each implementation also passed four edge cases. The browser program below runs only a separate JavaScript scan, not C, Rust, Rattle, assembly or Python.</p></details>
+</section>
+</main>
+<script>
+'use strict';
+const N = 48 * 1024 * 1024 + 29;
+const MAX_BYTES = 64 * 1024 * 1024;
+function scan(bytes) {
+  let count = 0;
+  for (let i = 0; i < bytes.length; i++) count += bytes[i] === 10;
+  return count;
+}
+function makeFixture(n) {
+  const bytes = new Uint8Array(n);
+  for (let i = 0; i < n; i++) bytes[i] = (i * 73 + 11) & 255;
+  return bytes;
+}
+function expectedFixture(n) {
+  // 73 has inverse 249 modulo 256. Hence (73i+11)%256=10 iff i≡7.
+  return n <= 7 ? 0 : 1 + Math.floor((n - 8) / 256);
+}
+function median(ns) {
+  const s = [...ns].sort((a,b) => a-b);
+  return s.length & 1 ? s[s.length >> 1] : (s[(s.length >> 1)-1]+s[s.length >> 1])/2;
+}
+async function runBench(){
+  const run = document.getElementById('run');
+  const out = document.getElementById('output');
+  const file = document.getElementById('fixture').files[0];
+  run.disabled = true;
+  try {
+    if (file && file.size > MAX_BYTES) throw new Error('Choose a file of 64 MiB or less.');
+    out.textContent = 'Preparing input…';
+    await new Promise(resolve=>setTimeout(resolve,0));
+    const bytes = file ? new Uint8Array(await file.arrayBuffer()) : makeFixture(N);
+    let expected;
+    if (file) { expected=0; for(const value of bytes) if(value===10) expected++; }
+    else expected = expectedFixture(bytes.length);
+    const times = [];
+    scan(bytes);
+    for(let i=0;i<7;i++){
+      out.textContent = 'Running scan '+(i+1)+' of 7…';
+      await new Promise(resolve=>setTimeout(resolve,0));
+      const start = performance.now();
+      const got = scan(bytes);
+      times.push(performance.now()-start);
+      if(got !== expected) throw new Error('Result mismatch.');
+    }
+    const ms = t => t.toFixed(2)+' ms';
+    out.textContent = (file ? 'Local file' : 'Built-in fixture')+': '+bytes.length.toLocaleString()+
+      ' bytes · '+expected.toLocaleString()+' newlines · 7/7 verified\nMedian '+ms(median(times))+
+      ' · min '+ms(Math.min(...times))+' · max '+ms(Math.max(...times));
+  } catch(e) { out.textContent = e.message || 'Could not complete the scan.'; }
+  finally {run.disabled=false;}
+}
+document.getElementById('run').addEventListener('click',runBench);
+</script>
+</body>
+</html>

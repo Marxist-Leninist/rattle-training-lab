@@ -1,0 +1,35 @@
+#![dialect(Rust)]
+mod stages;
+mod reference_head;
+const CT:usize=8;const D:usize=4;const V:usize=256;
+fn sample(x:&mut u64)->f64 {
+ *x=x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+ (((*x>>32) as f64)/4294967296.0-0.5)*2.0
+}
+fn main(){
+ let mut seed=39219u64;let mut cells=0;let mut accum=0.0;
+ for n in 0..128 {
+  let mut h=[0.0;CT*D];let mut w=[0.0;D*V];let mut y=[0u8;CT];
+  let scale=(n%9) as f64/2.0;
+  for k in &mut h{*k=sample(&mut seed)*scale;}
+  for k in &mut w{*k=sample(&mut seed)*scale*0.25;}
+  for k in &mut y{*k=(sample(&mut seed)*127.0+128.0) as u8;}
+  let mut h0=[0.0;CT*D];let mut w0=[0.0;D*V];let mut s0=[0.0;2];
+  reference_head::output_head(&h,&w,&y,&mut h0,&mut w0,&mut s0);
+  let mut logits=[0.0;CT*V];let mut e=[0.0;CT*V];let mut top=[0usize;CT];
+  let mut inv=[0.0;CT];let mut loss=[0.0;CT];let mut hit=[0.0;CT];
+  for j in 0..CT*V {stages::logit(j,&h,&w,&mut logits);}
+  for t in 0..CT {stages::row_peak(t,&logits,&mut top);}
+  for j in 0..CT*V {stages::row_exp(j,&logits,&top,&mut e);}
+  for t in 0..CT {stages::row_norm(t,&logits,&e,&top,&y,&mut inv,&mut loss,&mut hit);}
+  let mut h1=[0.0;CT*D];let mut w1=[0.0;D*V];let mut s1=[0.0;2];
+  for j in 0..D*V{stages::g_weight(j,&h,&y,&e,&inv,&mut w1);}
+  for j in 0..CT*D{stages::g_hidden(j,&w,&y,&e,&inv,&mut h1);}
+  stages::stats(&loss,&hit,&mut s1);
+  for i in 0..CT*D {assert!(h0[i].to_bits()==h1[i].to_bits());cells+=1;}
+  for i in 0..D*V {assert!(w0[i].to_bits()==w1[i].to_bits());cells+=1;}
+  for i in 0..2 {assert!(s0[i].to_bits()==s1[i].to_bits());cells+=1;}
+  accum+=s1[0];
+ }
+ println!("native Rattle versus unsplit native Rattle, exact bit-parity cases=128 cells={} loss_checksum_bits={}",cells,accum.to_bits());
+}

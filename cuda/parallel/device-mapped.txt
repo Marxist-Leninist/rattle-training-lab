@@ -1,0 +1,26 @@
+0eec8ac766b6f64fb24e830d3ba44c218d5545b31b091994883819bd9dcdea4a  mapped.so
+output_head_nodes_eliminated=22561 taped_nodes=28570 fused_nodes=6009
+backend_init_ns=373280686
+backend_all_param_grad_max_abs=0.000000000000000 backend_train_sample_loss_max_abs=0.000000000000000
+params=2232 widths=4 byte_vocab=256 context=8 train_data_bytes=8192 validation_data_bytes=4096 scored_validation_bytes=1024 train_tokens=1024 initial_ce=5.558462419 initial_hits=0 grad_max_abs=0.0000000000000 finite_diff_max_abs=0.000000001
+rep=0 mode=0 total_ns=16577420 train_ce=4.259324749
+rep=0 mode=1 total_ns=42177460 train_ce=4.259324749
+rep=1 mode=1 total_ns=42149961 train_ce=4.259324749
+rep=1 mode=0 total_ns=16550904 train_ce=4.259324749
+rep=2 mode=0 total_ns=16419095 train_ce=4.259324749
+rep=2 mode=1 total_ns=41874459 train_ce=4.259324749
+valid_base_ce=3.364229423 valid_fused_ce=3.364229423 base_hits=218 fused_hits=218 max_final_weight_diff=0.000000000000 train_unigram_valid_ce=3.191268702
+checkpoint_resume_bit_exact=true
+0ef3ab4012fe6792ef1587d508ea06adb48fd2ac67fb7ea92dd4f441dc047e6d  mapped.ckpt
+[SG-PY-PREFLIGHT-OK] driver.py compile
+{
+  "parity_cases": 128,
+  "cells": 135424,
+  "float_bitwise_exact": true,
+  "loss_checksum_bits": 4650257268984502981,
+  "output_sha256": "ec85f464242d7d7b3fb72d57bede69ffd50f0ca01017a82943b0850c9db692aa",
+  "sync_backend_calls": 256,
+  "wall_median_us": 192.529,
+  "wall_min_us": 192.011,
+  "wall_max_us": 202.486
+}
