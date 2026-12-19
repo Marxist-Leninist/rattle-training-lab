@@ -1,0 +1,2 @@
+JS syntax, exact fitting, fit/holdout separation, first counterexample, input-change invalidation, no fit, rational and huge integers, duplicate/overlap handling, CSP hashes and zero network APIs passed.
+Independent proof UI, signed exact arithmetic, n=0, certified-domain bound, range rejection, stale-input invalidation, unchanged fit, and absence of runtime attestation passed.

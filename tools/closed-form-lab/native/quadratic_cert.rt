@@ -1,0 +1,35 @@
+// Linearized polynomial identities. The written induction substitutes
+// square=n*n, u=n*d0, v=c*T_n, w=n*c using integer distributivity.
+#[total]
+pub fn triangle_origin()->u64
+ ensures { result ≡ 0 }
+{0}
+
+#[total]
+pub fn triangle_step(n:u64,t:u64,square:u64)->u64
+ requires { n ≤ 10000 × t ≤ 50000000 × 2 * t + n ≡ square }
+ ensures { result ≡ t + n × 2 * result ≡ square + n }
+{t+n}
+
+#[total]
+pub fn value_base(y0:u64,d0:u64)->u64
+ ensures { result ≡ y0 × d0 * 0 + result ≡ y0 }
+{y0}
+
+#[total]
+pub fn delta_step(product_nc:u64,d0:u64,c:u64)->u64
+ requires { product_nc ≤ 10000000000000 × d0 ≤ 1000000000 × c ≤ 1000000000 }
+ ensures { result ≡ d0 + (product_nc + c) × result ≡ (d0 + product_nc) + c }
+{d0+product_nc+c}
+
+#[total]
+pub fn quadratic_step(u:u64,v:u64,w:u64,y0:u64,d0:u64)->u64
+ requires {
+  u ≤ 10000000000000 × v ≤ 50000000000000000 × w ≤ 10000000000000 ×
+  y0 ≤ 1000000000 × d0 ≤ 1000000000
+ }
+ ensures {
+  result ≡ (y0 + u + v) + (d0 + w) ×
+  result ≡ y0 + (u + d0) + (v + w)
+ }
+{(y0+u+v)+(d0+w)}

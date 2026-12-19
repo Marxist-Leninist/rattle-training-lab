@@ -23,3 +23,23 @@ The same local service offers the human page at `http://127.0.0.1:18981/` and JS
 The browser's irregular rational-coordinate fit is an extra local feature; it is not a claim that SG's native integer-grid fit accepts the same input domain. The provided integer-grid examples use the same exact semantics across all entry points. See the [native notes](native/README.md), [proof source](native/affine_cert.rt), and [test fixtures](native/fixtures/).
 
 Ideas for later work: more checked recurrence families, proof-certificate compatibility, exact solver reproducibility, and immutable evidence updates. This clean source package contains no private deployment configuration, credentials or customer data.
+
+## Version 0.2: prove from a stated rule
+
+The GUI's **Prove from a rule** card is separate from the fitting controls.
+Assume (y(0)=y_0), (d(0)=d_0), (y(n+1)=y(n)+d(n)), and (d(n+1)=d(n)+c).
+Then (d(n)=d_0+nc) and
+(y(n)=y_0+nd_0+c,n(n-1)/2).
+At the base case the triangular coefficient is zero. At the next step it grows by (n), exactly matching the additional term in the next difference. This is a conditional mathematical proof, not a claim that some observed sequence satisfies the rule.
+
+The provided AnTT source and release certificate cover the normalized arithmetic identities in a bounded nonnegative machine domain. Rattle separately iterates both recurrence variables and compares them to the formula. The GUI shows the argument and accuracy of its integer arithmetic; it does not run the prover or certify an arbitrary observed sequence. There is no new general-purpose 'proof solver' label.
+
+- `closed_form_quadratic`: derive and check the formula against the recurrence rule, report exact endpoint and proof scope.
+- `closed_form_check_quadratic_rule`: test held-out values against a declared rule and return counterexamples. A match is consistency, not proof that the observations follow that rule everywhere.
+
+```sh
+./closed_forms quadratic-json 0 1 2 10000
+./closed_forms quadratic-check-json 0 1 2 native/observations-contradict.tsv
+```
+
+The examples derive squares and then reject an altered observation, where (y(10)=101) conflicts with the derived 100.

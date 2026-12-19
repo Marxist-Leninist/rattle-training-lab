@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GCBoDowz5TZ8tHgqUxIuAQT5IXc82/DMzl95vz0JvCg='; style-src 'sha256-q2djKMGqlRCvkUwumvoK4wwCRIiagBeqjJTkj0EQXtM='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NUotnwC3r3zG1xhuBdh6nQ0u7FB8ycPDCXSkjeW7nY4='; style-src 'sha256-yU4n8pscP/B/3wtwSp9hmgwhWuTOl0+EeheWxPu36Zc='; base-uri 'none'; form-action 'none'">
 <title>Closed-Form Lab · SG Rattle Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#10141e;--panel:#181f2d;--panel-2:#111925;--line:#343f53;--text:#eff3fb;--muted:#a9b7ce;--sky:#a9d2ff;--mint:#a5e5cd;--warn:#ffcb9d;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--text)}
@@ -31,6 +31,14 @@ table{border-collapse:collapse;width:100%;font: .85rem/1.45 ui-monospace,monospa
 thead{position:sticky;top:0;background:var(--panel)}tbody tr[data-miss="true"]{color:var(--warn)}td:first-child{font: 750 .7rem/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .note{border-top:1px solid var(--line);margin-top:1.3rem;padding-top:1rem;color:var(--muted);font-size:.9rem;max-width:76ch}
 @media(max-width:740px){main{padding:1.2rem .8rem 2.5rem}.workbench{grid-template-columns:1fr}.panel{padding:1rem}.control-head{align-items:flex-start}textarea{min-height:9rem}}
+.rule-panel{margin-top:1rem}.rule-panel fieldset{min-width:0;margin:0;padding:.8rem 1rem 1rem;border:1px solid var(--line);border-radius:10px}
+.rule-panel legend{padding:0 .25rem;color:var(--muted);font-size:.85rem}.rule-fields{display:grid;gap:.75rem;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rule-fields input{display:block;width:100%;margin-top:.35rem;padding:.55rem;color:var(--text);background:var(--panel-2);border:1px solid #58667d;border-radius:8px;font-family:ui-monospace,monospace}
+.rule-fields input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.rule-panel code{overflow-wrap:anywhere}.muted-text{margin-top:.65rem;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.rule-readout{margin-top:.6rem;color:var(--sky);overflow-wrap:anywhere}.induction{padding-left:1.35rem}.induction li+li{margin-top:.6rem}
+@media(max-width:720px){.rule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.proof-receipt{margin-top:.7rem;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}.proof-receipt summary{color:var(--sky);cursor:pointer}.proof-receipt p{margin-top:.35rem;}
 </style>
 </head>
 <body>
@@ -60,6 +68,42 @@ thead{position:sticky;top:0;background:var(--panel)}tbody tr[data-miss="true"]{c
    <p class="note">Passing every row is evidence, not proof. A mismatch disproves this candidate for your data; it does not rule out a different formula. No formula here is certified as valid for every input.</p>
   </section>
  </div>
+ <section class="panel rule-panel" aria-labelledby="rule-title">
+  <h2 id="rule-title">Prove from a rule</h2>
+  <p class="subtitle">Declare a recurrence, then read the algebra that derives its closed form. The samples above are not used as assumptions.</p>
+  <form id="rule-lab" aria-describedby="rule-assumptions">
+   <fieldset>
+    <legend>Declare the initial values and domain</legend>
+    <div class="rule-fields">
+     <label for="rule-y0">Initial value <code>y₀</code><input id="rule-y0" type="text" inputmode="text" value="0" maxlength="41" autocomplete="off"></label>
+     <label for="rule-d0">Initial change <code>d₀</code><input id="rule-d0" type="text" inputmode="text" value="0" maxlength="41" autocomplete="off"></label>
+     <label for="rule-c">Second difference <code>c</code><input id="rule-c" type="text" inputmode="text" value="1" maxlength="41" autocomplete="off"></label>
+     <label for="rule-N">Upper domain bound <code>N</code><input id="rule-N" type="text" inputmode="numeric" value="12" maxlength="41" autocomplete="off"></label>
+    </div>
+    <p id="rule-assumptions" class="muted-text">For integer indices <code>0 ≤ n &lt; N</code>, assume <code>y(n+1) = y(n) + d(n)</code> and <code>d(n+1) = d(n) + c</code>. These are inputs to the derivation, not facts inferred from the samples. Values use signed 128-bit integers; choose <code>0 ≤ N ≤ 10,000</code>.</p>
+   </fieldset>
+   <div class="actions"><button type="submit">Show induction</button><small>Exact integer arithmetic, locally.</small></div>
+  </form>
+  <p id="rule-error" class="status" role="alert"></p>
+  <div id="rule-result" hidden aria-labelledby="rule-result-title">
+   <h3 id="rule-result-title">Derived result</h3>
+   <p id="rule-formula" class="formula" aria-live="polite"></p>
+   <p id="rule-domain" class="muted-text"></p>
+   <div class="rule-readout" role="status"><span id="rule-endpoint"></span></div>
+   <p id="rule-profile" class="muted-text"></p>
+   <ol class="induction">
+    <li><strong>Base case, n = 0.</strong> Substituting zero gives <code>Y(0) = y₀</code> and <code>D(0) = d₀</code>, exactly the declared initial values.</li>
+    <li><strong>Induction step, 0 ≤ n &lt; N.</strong> The change formula follows by <code>D(n) + c = d₀ + (n+1)c = D(n+1)</code>. For the value formula, <code>Y(n) + D(n) = y₀ + (n+1)d₀ + c[n(n−1)/2+n] = y₀ + (n+1)d₀ + cn(n+1)/2 = Y(n+1)</code>.</li>
+    <li><strong>Conclusion.</strong> Both formulas agree with the declared rule on the stated integer domain. The consecutive product <code>n(n−1)</code> is even, so the division is exact.</li>
+   </ol>
+  </div>
+  <p id="rule-receipt" class="note">This is displayed algebra, not a machine-checked receipt for your inputs. It does not prove that any external sequence follows the declared recurrence.</p>
+  <details class="proof-receipt">
+   <summary>What AnTT checked separately</summary>
+   <p>The checked artifact <code>quadratic_cert.theorem</code> validates the normalized base and step identities for the triangle term, value and first difference. Its bounded nonnegative profile is <code>0 ≤ y₀, d₀, c ≤ 1,000,000,000</code> and <code>0 ≤ N ≤ 10,000</code>. The substitution and induction above are written mathematical reasoning. This offline page never runs the checker and does not attest your inputs.</p>
+   <p>Artifact SHA-256: <code>46dabfd855df265f4f3e85d52dbf7171a5d782a154f4cfa0c78842c093c34d9d</code>.</p>
+  </details>
+ </section>
 </main>
 <script>
 'use strict';
@@ -190,6 +234,49 @@ for(const id of ['training','holdout'])el(id).addEventListener('input',()=>{
   clear();setVerdict('Inputs changed. Fit & test to update the report.');
 });
 load();
+const ruleIds=['rule-y0','rule-d0','rule-c','rule-N'];
+function ruleInteger(input,label,nonnegative=false){
+  const s=input.trim();
+  if(!/^[+-]?\d{1,40}$/.test(s))throw new Error(label+' must be an integer of up to 40 digits.');
+  const z=BigInt(s);
+  if(nonnegative){
+    if(z<0n||z>10000n)throw new Error(label+' must be between 0 and 10,000.');
+  }else if(z<-(1n<<127n)||z>=(1n<<127n)){
+    throw new Error(label+' must fit in a signed 128-bit integer.');
+  }
+  return z;
+}
+function deriveRule(v){
+  const y0=ruleInteger(v[0],'Initial value');
+  const d0=ruleInteger(v[1],'Initial change');
+  const c=ruleInteger(v[2],'Second difference');
+  const n=ruleInteger(v[3],'Upper bound N',true);
+  const y=y0+n*d0+c*(n*(n-1n)/2n);
+  const d=d0+n*c;
+  return {y0,d0,c,n,y,d};
+}
+function clearRule(){
+  el('rule-error').textContent='';
+  el('rule-result').hidden=true;
+  for(const id of ['rule-formula','rule-domain','rule-endpoint','rule-profile'])el(id).textContent='';
+}
+function showRule(){
+  clearRule();
+  try{
+    const r=deriveRule(ruleIds.map(id=>el(id).value));
+    el('rule-formula').textContent='y(n) = '+r.y0+' + n·('+r.d0+') + ('+r.c+')·n(n−1)/2';
+    el('rule-domain').textContent='Declared domain: 0 ≤ n ≤ '+r.n+' (integers). Also d(n) = '+r.d0+' + n·('+r.c+').'+
+      (r.n===0n?' Only the base case applies.':'');
+    el('rule-endpoint').textContent='At n = '+r.n+': y(n) = '+r.y+'; d(n) = '+r.d+'.';
+    const inProfile=[r.y0,r.d0,r.c].every(x=>0n<=x&&x<=1000000000n);
+    el('rule-profile').textContent=inProfile?
+      'These numbers fall within the separately checked bounded profile; the page has not run the checker on them.':
+      'Outside the separately checked nonnegative profile. The page shows the algebra and its local exact calculation only.';
+    el('rule-result').hidden=false;
+  }catch(err){el('rule-error').textContent=err.message;}
+}
+el('rule-lab').addEventListener('submit',ev=>{ev.preventDefault();showRule();});
+for(const id of ruleIds)el(id).addEventListener('input',clearRule);
 </script>
 </body>
 </html>

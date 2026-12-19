@@ -1,0 +1,23 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.quadratic_cert.crate.needs as needs
+pub triangle_origin {𝓁} : needs.triangle_origin-needs {𝓁}
+triangle_origin = record { returns = λ known. omega }
+pub triangle_step {𝓁} : needs.triangle_step-needs {𝓁}
+triangle_step = record { overflow_add-result = λ known. omega; returns = λ known. omega }
+pub value_base {𝓁} : needs.value_base-needs {𝓁}
+value_base = record { returns = λ known. omega }
+pub delta_step {𝓁} : needs.delta_step-needs {𝓁}
+delta_step = record {
+  overflow_add-result = λ known. omega;
+  overflow_add-result-2 = λ known. omega;
+  returns = λ known. omega
+}
+pub quadratic_step {𝓁} : needs.quadratic_step-needs {𝓁}
+quadratic_step = record {
+  overflow_add-result = λ known. omega;
+  overflow_add-result-2 = λ known. omega;
+  overflow_add-result-3 = λ known. omega;
+  overflow_add-result-4 = λ known. omega;
+  returns = λ known. omega
+}

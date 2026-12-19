@@ -156,8 +156,61 @@ fn json_mode(args:&[String],out:&mut impl Write)->io::Result<ExitCode>{
  writeln!(out,"{{\"schema\":\"rattle.closed_form.v1\",\"status\":\"{}\",\"proof\":{},\"certificate_scope\":\"{}\",\"a\":\"{}\",\"b\":\"{}\",\"y0\":\"{}\",\"checked\":{},\"last_value\":\"{}\"}}",if proof{"certified_step_with_induction"}else{"finite_crosscheck"},proof,if proof{"bounded_nonnegative_a1_base_step"}else{"none"},a,b,y,n+1,z)?;
  Ok(ExitCode::SUCCESS)
 }
+// Compute triangular number by halving an even factor before multiplying.
+// The input count k is bounded by 10000 at the CLI boundary.
+fn triangular(k:usize)->Option<i128>{
+ if k==0{return Some(0);}
+ if k%2==0 {mult((k/2) as i128,(k-1) as i128)}
+ else {mult(k as i128,((k-1)/2) as i128)}
+}
+fn quadratic_value(y:i128,d:i128,c:i128,k:usize)->Option<(i128,i128)>{
+ let tri=triangular(k)?;
+ let z=add(add(y,mult(k as i128,d)?)?,mult(c,tri)?)?;
+ let dz=add(d,mult(k as i128,c)?)?;
+ Some((z,dz))
+}
+fn quadratic_mode(args:&[String],out:&mut impl Write)->io::Result<ExitCode>{
+ if args.len()!=6{return json_fail(out,"invalid_arguments");}
+ let y=match value(&args[2]){Some(v)=>v,None=>return json_fail(out,"invalid_initial")};
+ let d=match value(&args[3]){Some(v)=>v,None=>return json_fail(out,"invalid_first_difference")};
+ let c=match value(&args[4]){Some(v)=>v,None=>return json_fail(out,"invalid_second_difference")};
+ if args[1]=="quadratic-check-json" {
+  let r=match read(&args[5]){Some(v) if !v.is_empty()=>v,_=>return json_fail(out,"invalid_holdout_file")};
+  let mut rows=Vec::new();let mut count=0;
+  for (n,observed) in r {
+   if n<0||n>LIM as i128||rows.iter().any(|x:&(i128,i128,i128)|x.0==n){return json_fail(out,"invalid_observation_index");}
+   let predicted=match quadratic_value(y,d,c,n as usize){Some((v,_))=>v,None=>return json_fail(out,"integer_overflow")};
+   if observed==predicted{count+=1;}
+   rows.push((n,observed,predicted));
+  }
+  write!(out,"{{\"schema\":\"rattle.closed_form.v1\",\"status\":\"{}\",\"proof\":false,\"checked\":{},\"matches\":{},\"cases\":[",if count==rows.len(){"observations_match"}else{"recurrence_counterexample"},rows.len(),count)?;
+  for j in 0..rows.len(){
+   if j>0 {write!(out,",")?;}
+   let (n,observed,predicted)=rows[j];
+   write!(out,"{{\"n\":\"{}\",\"observed\":\"{}\",\"predicted\":\"{}\",\"matches\":{}}}",n,observed,predicted,observed==predicted)?;
+  }
+  writeln!(out,"]}}")?;
+  return Ok(if count==rows.len(){ExitCode::SUCCESS}else{ExitCode::FAILURE});
+ }
+ let n=match args[5].parse::<usize>(){Ok(v) if v<=LIM=>v,_=>return json_fail(out,"invalid_step_count")};
+ let mut state=(y,d);
+ for j in 0..n+1 {
+  let candidate=match quadratic_value(y,d,c,j){Some(v)=>v,None=>return json_fail(out,"integer_overflow")};
+  if candidate!=state{return json_fail(out,"formula_mismatch");}
+  if j<n{
+   // Independent recurrence path, no binomial or closed-form calculation.
+   state=match (add(state.0,state.1),add(state.1,c)){(Some(v),Some(s))=>(v,s),_=>return json_fail(out,"integer_overflow")};
+  }
+ }
+ let in_range=|v:i128|0<=v&&v<=1000000000;
+ let proof=in_range(y)&&in_range(d)&&in_range(c);
+ writeln!(out,"{{\"schema\":\"rattle.closed_form.v1\",\"status\":\"{}\",\"proof\":{},\"certificate_scope\":\"{}\",\"formula\":\"y0+n*d0+c*n*(n-1)/2\",\"y0\":\"{}\",\"d0\":\"{}\",\"c\":\"{}\",\"steps\":{},\"checked\":{},\"last_value\":\"{}\",\"last_difference\":\"{}\"}}",
+  if proof{"certified_step_with_induction"}else{"finite_crosscheck"},proof,if proof{"bounded_nonnegative_constant_second_difference_base_step"}else{"none"},y,d,c,n,n+1,state.0,state.1)?;
+ Ok(ExitCode::SUCCESS)
+}
 fn main()->ExitCode{
  let a:Vec<String>=std::env::args().collect();let mut out=io::stdout();
+ if a.len()>=2&&(a[1]=="quadratic-json"||a[1]=="quadratic-check-json"){return quadratic_mode(&a,&mut out).unwrap_or(ExitCode::FAILURE);}
  if a.len()>=2&&(a[1]=="fit-json"||a[1]=="affine-json"){return json_mode(&a,&mut out).unwrap_or(ExitCode::FAILURE);}
  match run(&a,&mut out) {
   Some(true)=>ExitCode::SUCCESS,

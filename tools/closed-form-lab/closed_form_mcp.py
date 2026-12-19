@@ -18,6 +18,8 @@ INT = {"oneOf": [{"type":"integer"}, {"type":"string","pattern":INTPAT.pattern}]
 ROWS = {"type":"array","maxItems":MAX_ROWS,"items":{"type":"array","minItems":2,"maxItems":2,"items":INT}}
 ANN = {"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWorldHint":False}
 TOOLS = [
+    {"name":"closed_form_quadratic","description":"Check the closed form from declared constant second difference y[n+1]=y[n]+d[n], d[n+1]=d[n]+c. Report scope of the checked bounded arithmetic lemmas separately from finite evidence.","inputSchema":{"type":"object","required":["y0","d0","c","steps"],"additionalProperties":False,"properties":{"y0":INT,"d0":INT,"c":INT,"steps":{"type":"integer","minimum":0,"maximum":10000}}},"annotations":ANN},
+    {"name":"closed_form_check_quadratic_rule","description":"Check observations against an explicitly declared constant second difference. Matching observations are not proof that the sequence follows the rule.","inputSchema":{"type":"object","required":["y0","d0","c","observations"],"additionalProperties":False,"properties":{"y0":INT,"d0":INT,"c":INT,"observations":ROWS}},"annotations":ANN},
     {"name":"closed_form_fit","description":"Fit a Newton polynomial to equally spaced integer training points and check separate holdouts. Decimal strings preserve exact values. Passing a holdout is not proof.","inputSchema":{"type":"object","required":["train","holdout"],"additionalProperties":False,"properties":{"train":ROWS,"holdout":ROWS,"max_degree":{"type":"integer","minimum":0,"maximum":8}}},"annotations":ANN},
     {"name":"closed_form_affine","description":"Check the exact formula for y[k+1]=a*y[k]+b. For a bounded nonnegative arithmetic progression, report the separate checked base/step certificate and its scope. Other checks are finite only.","inputSchema":{"type":"object","required":["a","b","y0","steps"],"additionalProperties":False,"properties":{"a":INT,"b":INT,"y0":INT,"steps":{"type":"integer","minimum":0,"maximum":10000}}},"annotations":ANN},
 ]
@@ -52,6 +54,16 @@ def call_core(binary, name, args):
     if name=="closed_form_affine":
         keys(args,{"a","b","y0","steps"})
         return run(binary,["affine-json",num(args["a"]),num(args["b"]),num(args["y0"]),small(args["steps"],0,10000)])
+    if name=="closed_form_quadratic":
+        keys(args,{"y0","d0","c","steps"})
+        return run(binary,["quadratic-json",num(args["y0"]),num(args["d0"]),num(args["c"]),small(args["steps"],0,10000)])
+    if name=="closed_form_check_quadratic_rule":
+        keys(args,{"y0","d0","c","observations"})
+        ob=rows(args["observations"],1)
+        with tempfile.TemporaryDirectory(prefix="closed-form-rule-") as td:
+            q=Path(td)/"observations.tsv"
+            q.write_text(ob,encoding="ascii")
+            return run(binary,["quadratic-check-json",num(args["y0"]),num(args["d0"]),num(args["c"]),str(q)])
     raise KeyError(name)
 def run(binary,arguments):
     p=subprocess.run([str(binary),*arguments],capture_output=True,text=True,timeout=4,
@@ -60,7 +72,10 @@ def run(binary,arguments):
     if not isinstance(o,dict) or o.get("schema")!="rattle.closed_form.v1":
         raise ValueError("Native output failed schema check.")
     if o.get("status")=="certified_step_with_induction":
-        o["scope_note"]="AnTT checks the bounded arithmetic base and step. The linked human-readable induction is separate; parser and full CLI are not proved."
+        o["scope_note"]="AnTT checked the bounded arithmetic lemmas for the declared rule. The induction and parser are not re-proved by this request. A finite fit is never a proof that an unknown sequence follows the rule."
+        o["statement_kind"]="conditional_on_declared_recurrence"
+        o["checked_components"]=["arithmetic base","step identity"]
+        o["theorem_checker_ran_for_this_request"]=False
     return o
 def rpc(req,binary):
     method=req.get("method"); ident=req.get("id")
@@ -69,7 +84,7 @@ def rpc(req,binary):
     if method=="initialize":
         v=params.get("protocolVersion","2025-03-26") if isinstance(params,dict) else "2025-03-26"
         if v not in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25"): v="2025-03-26"
-        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.1.0"}}}
+        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.2.0"}}}
     if method=="ping":return {**base,"result":{}}
     if method=="tools/list":return {**base,"result":{"tools":TOOLS}}
     if method=="tools/call":

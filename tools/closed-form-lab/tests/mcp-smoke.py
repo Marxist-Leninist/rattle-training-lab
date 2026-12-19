@@ -18,7 +18,7 @@ try:
             if t==24:raise
             time.sleep(.06)
     assert html==(root/'web/index.html').read_bytes()
-    assert {t['name'] for t in post('tools/list',{})['tools']}=={'closed_form_fit','closed_form_affine'}
+    assert {t['name'] for t in post('tools/list',{})['tools']}=={'closed_form_fit','closed_form_affine','closed_form_quadratic','closed_form_check_quadratic_rule'}
     learn=[[x,x*x] for x in range(1,9)]
     for y,status in [(100,'heldout_pass'),(101,'heldout_fail')]:
         out=post('tools/call',{'name':'closed_form_fit','arguments':{'train':learn,'holdout':[[10,y]]}})
