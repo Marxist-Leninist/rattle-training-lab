@@ -1,0 +1,1 @@
+default-src 'none'; style-src 'sha256-tdaRLVJt2hS5ajC9v4bdxyIZw4JCDla4yApvKXy5YkQ='; media-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

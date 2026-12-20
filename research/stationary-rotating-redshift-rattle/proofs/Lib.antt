@@ -1,0 +1,27 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+from native.Int use ℤ, ◌+◌, ◌-◌, ◌*◌, ◌<◌, linear, ring_laws
+from std.Path use ◌≡◌
+
+-- R=r/s with s>0; A=a/d with d>0; beta=p/q with q>0 and p<q.
+-- Multiply R>A(1+beta)/(1-beta) by the positive denominators.
+-- Signed polynomial normalization gives precisely the beta threshold form.
+pub cross_gap : (r s a d p q : ℤ) →
+ r * d * (q - p) - a * s * (q + p) ≡ q * (r * d - a * s) - p * (r * d + a * s)
+cross_gap r s a d p q = simp ring_laws (omega linear)
+
+pub equivalent_rejection : (r s a d p q : ℤ) →
+ a * s * (q + p) < r * d * (q - p) → p * (r * d + a * s) < q * (r * d - a * s)
+equivalent_rejection r s a d p q h = simp ring_laws (omega (linear, simp ring_laws at h))
+
+-- Fixed denominator; larger p shrinks rejection gap exactly linearly.
+pub beta_gap_change : (r s a d p t q : ℤ) →
+ (r * d * (q - p) - a * s * (q + p))  -  (r * d * (q - t) - a * s * (q + t))
+ ≡ (t - p) * (r * d + a * s)
+beta_gap_change r s a d p t q = simp ring_laws (omega linear)
+
+-- Fixed denominator; larger lapse cap a shrinks rejection gap exactly linearly.
+pub lapse_gap_change : (r s a c d p q : ℤ) →
+ (r * d * (q - p) - a * s * (q + p))  -  (r * d * (q - p) - c * s * (q + p))
+ ≡ (c - a) * s * (q + p)
+lapse_gap_change r s a c d p q = simp ring_laws (omega linear)

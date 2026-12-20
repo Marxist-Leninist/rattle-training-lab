@@ -1,0 +1,3 @@
+light_curves=1701 unique_CID_strings=1543 min_heliocentric_z_e-9=820000 max_heliocentric_z_e-9=2260000000 max_CID=colfax
+heliocentric_and_CMB_z_minus_5_reported_err_positive_rows=1701
+heliocentric_and_CMB_z_minus_5_reported_err_gt_0.1_rows=955 unique_CID=955

@@ -1,0 +1,12 @@
+{
+  "duration_s": 120.583333,
+  "video_size_bytes": 2402368,
+  "video": "H.264 1280x720 24 fps",
+  "audio": "AAC mono speech only",
+  "fast_start": true,
+  "full_decode_and_six_scene_checks": true,
+  "mix_LUFS": -19.3,
+  "true_peak_dBFS": -3.7,
+  "captions": 22,
+  "caption_end_s": 119.72800000000001
+}

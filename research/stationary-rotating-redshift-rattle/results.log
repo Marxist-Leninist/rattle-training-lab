@@ -1,0 +1,124 @@
+k=0 strongest_R=3260000000/1000000000 CID=colfax
+k=0 A=1/1 b_min_two=2260000000/4260000000 b_min_one=9627600000000000000/11627600000000000000
+k=0 A=1/1 b=0/1 discordant_two=1701 discordant_one=1701
+k=0 A=1/1 b=1/100 discordant_two=1413 discordant_one=1581
+k=0 A=1/1 b=1/10 discordant_two=691 discordant_one=953
+k=0 A=1/1 b=1/4 discordant_two=91 discordant_one=516
+k=0 A=1/1 b=1/2 discordant_two=1 discordant_one=59
+k=0 A=11/10 b_min_two=21600000000/43600000000 b_min_one=941760000000000000000/1183760000000000000000
+k=0 A=11/10 b=0/1 discordant_two=960 discordant_one=960
+k=0 A=11/10 b=1/100 discordant_two=932 discordant_one=945
+k=0 A=11/10 b=1/10 discordant_two=389 discordant_one=712
+k=0 A=11/10 b=1/4 discordant_two=30 discordant_one=283
+k=0 A=11/10 b=1/2 discordant_two=0 discordant_one=27
+k=0 A=3/2 b_min_two=3520000000/9520000000 b_min_one=33510400000000000000/51510400000000000000
+k=0 A=3/2 b=0/1 discordant_two=208 discordant_one=208
+k=0 A=3/2 b=1/100 discordant_two=181 discordant_one=193
+k=0 A=3/2 b=1/10 discordant_two=30 discordant_one=93
+k=0 A=3/2 b=1/4 discordant_two=7 discordant_one=26
+k=0 A=3/2 b=1/2 discordant_two=0 discordant_one=5
+k=0 A=2/1 b_min_two=1260000000/5260000000 b_min_one=6627600000000000000/14627600000000000000
+k=0 A=2/1 b=0/1 discordant_two=25 discordant_one=25
+k=0 A=2/1 b=1/100 discordant_two=21 discordant_one=22
+k=0 A=2/1 b=1/10 discordant_two=7 discordant_one=19
+k=0 A=2/1 b=1/4 discordant_two=0 discordant_one=5
+k=0 A=2/1 b=1/2 discordant_two=0 discordant_one=0
+k=0 A=3/1 b_min_two=260000000/6260000000 b_min_one=1627600000000000000/19627600000000000000
+k=0 A=3/1 b=0/1 discordant_two=1 discordant_one=1
+k=0 A=3/1 b=1/100 discordant_two=1 discordant_one=1
+k=0 A=3/1 b=1/10 discordant_two=0 discordant_one=0
+k=0 A=3/1 b=1/4 discordant_two=0 discordant_one=0
+k=0 A=3/1 b=1/2 discordant_two=0 discordant_one=0
+k=2 strongest_R=3220000000/1000000000 CID=colfax
+k=2 A=1/1 b_min_two=2220000000/4220000000 b_min_one=9368400000000000000/11368400000000000000
+k=2 A=1/1 b=0/1 discordant_two=1701 discordant_one=1701
+k=2 A=1/1 b=1/100 discordant_two=1411 discordant_one=1581
+k=2 A=1/1 b=1/10 discordant_two=683 discordant_one=951
+k=2 A=1/1 b=1/4 discordant_two=89 discordant_one=504
+k=2 A=1/1 b=1/2 discordant_two=1 discordant_one=55
+k=2 A=11/10 b_min_two=21200000000/43200000000 b_min_one=915840000000000000000/1157840000000000000000
+k=2 A=11/10 b=0/1 discordant_two=957 discordant_one=957
+k=2 A=11/10 b=1/100 discordant_two=929 discordant_one=944
+k=2 A=11/10 b=1/10 discordant_two=381 discordant_one=705
+k=2 A=11/10 b=1/4 discordant_two=29 discordant_one=277
+k=2 A=11/10 b=1/2 discordant_two=0 discordant_one=27
+k=2 A=3/2 b_min_two=3440000000/9440000000 b_min_one=32473600000000000000/50473600000000000000
+k=2 A=3/2 b=0/1 discordant_two=204 discordant_one=204
+k=2 A=3/2 b=1/100 discordant_two=176 discordant_one=190
+k=2 A=3/2 b=1/10 discordant_two=29 discordant_one=92
+k=2 A=3/2 b=1/4 discordant_two=6 discordant_one=26
+k=2 A=3/2 b=1/2 discordant_two=0 discordant_one=5
+k=2 A=2/1 b_min_two=1220000000/5220000000 b_min_one=6368400000000000000/14368400000000000000
+k=2 A=2/1 b=0/1 discordant_two=25 discordant_one=25
+k=2 A=2/1 b=1/100 discordant_two=21 discordant_one=22
+k=2 A=2/1 b=1/10 discordant_two=7 discordant_one=19
+k=2 A=2/1 b=1/4 discordant_two=0 discordant_one=5
+k=2 A=2/1 b=1/2 discordant_two=0 discordant_one=0
+k=2 A=3/1 b_min_two=220000000/6220000000 b_min_one=1368400000000000000/19368400000000000000
+k=2 A=3/1 b=0/1 discordant_two=1 discordant_one=1
+k=2 A=3/1 b=1/100 discordant_two=1 discordant_one=1
+k=2 A=3/1 b=1/10 discordant_two=0 discordant_one=0
+k=2 A=3/1 b=1/4 discordant_two=0 discordant_one=0
+k=2 A=3/1 b=1/2 discordant_two=0 discordant_one=0
+k=5 strongest_R=3160000000/1000000000 CID=colfax
+k=5 A=1/1 b_min_two=2160000000/4160000000 b_min_one=8985600000000000000/10985600000000000000
+k=5 A=1/1 b=0/1 discordant_two=1701 discordant_one=1701
+k=5 A=1/1 b=1/100 discordant_two=1402 discordant_one=1577
+k=5 A=1/1 b=1/10 discordant_two=669 discordant_one=949
+k=5 A=1/1 b=1/4 discordant_two=83 discordant_one=496
+k=5 A=1/1 b=1/2 discordant_two=1 discordant_one=52
+k=5 A=11/10 b_min_two=20600000000/42600000000 b_min_one=877560000000000000000/1119560000000000000000
+k=5 A=11/10 b=0/1 discordant_two=955 discordant_one=955
+k=5 A=11/10 b=1/100 discordant_two=923 discordant_one=940
+k=5 A=11/10 b=1/10 discordant_two=366 discordant_one=688
+k=5 A=11/10 b=1/4 discordant_two=29 discordant_one=264
+k=5 A=11/10 b=1/2 discordant_two=0 discordant_one=27
+k=5 A=3/2 b_min_two=3320000000/9320000000 b_min_one=30942400000000000000/48942400000000000000
+k=5 A=3/2 b=0/1 discordant_two=201 discordant_one=201
+k=5 A=3/2 b=1/100 discordant_two=169 discordant_one=184
+k=5 A=3/2 b=1/10 discordant_two=29 discordant_one=87
+k=5 A=3/2 b=1/4 discordant_two=5 discordant_one=26
+k=5 A=3/2 b=1/2 discordant_two=0 discordant_one=3
+k=5 A=2/1 b_min_two=1160000000/5160000000 b_min_one=5985600000000000000/13985600000000000000
+k=5 A=2/1 b=0/1 discordant_two=24 discordant_one=24
+k=5 A=2/1 b=1/100 discordant_two=21 discordant_one=22
+k=5 A=2/1 b=1/10 discordant_two=6 discordant_one=19
+k=5 A=2/1 b=1/4 discordant_two=0 discordant_one=4
+k=5 A=2/1 b=1/2 discordant_two=0 discordant_one=0
+k=5 A=3/1 b_min_two=160000000/6160000000 b_min_one=985600000000000000/18985600000000000000
+k=5 A=3/1 b=0/1 discordant_two=1 discordant_one=1
+k=5 A=3/1 b=1/100 discordant_two=1 discordant_one=1
+k=5 A=3/1 b=1/10 discordant_two=0 discordant_one=0
+k=5 A=3/1 b=1/4 discordant_two=0 discordant_one=0
+k=5 A=3/1 b=1/2 discordant_two=0 discordant_one=0
+k=10 strongest_R=3060000000/1000000000 CID=colfax
+k=10 A=1/1 b_min_two=2060000000/4060000000 b_min_one=8363600000000000000/10363600000000000000
+k=10 A=1/1 b=0/1 discordant_two=1694 discordant_one=1694
+k=10 A=1/1 b=1/100 discordant_two=1386 discordant_one=1567
+k=10 A=1/1 b=1/10 discordant_two=647 discordant_one=937
+k=10 A=1/1 b=1/4 discordant_two=80 discordant_one=483
+k=10 A=1/1 b=1/2 discordant_two=1 discordant_one=45
+k=10 A=11/10 b_min_two=19600000000/41600000000 b_min_one=815360000000000000000/1057360000000000000000
+k=10 A=11/10 b=0/1 discordant_two=941 discordant_one=941
+k=10 A=11/10 b=1/100 discordant_two=909 discordant_one=928
+k=10 A=11/10 b=1/10 discordant_two=359 discordant_one=662
+k=10 A=11/10 b=1/4 discordant_two=29 discordant_one=248
+k=10 A=11/10 b=1/2 discordant_two=0 discordant_one=26
+k=10 A=3/2 b_min_two=3120000000/9120000000 b_min_one=28454400000000000000/46454400000000000000
+k=10 A=3/2 b=0/1 discordant_two=185 discordant_one=185
+k=10 A=3/2 b=1/100 discordant_two=158 discordant_one=174
+k=10 A=3/2 b=1/10 discordant_two=29 discordant_one=80
+k=10 A=3/2 b=1/4 discordant_two=5 discordant_one=26
+k=10 A=3/2 b=1/2 discordant_two=0 discordant_one=3
+k=10 A=2/1 b_min_two=1060000000/5060000000 b_min_one=5363600000000000000/13363600000000000000
+k=10 A=2/1 b=0/1 discordant_two=24 discordant_one=24
+k=10 A=2/1 b=1/100 discordant_two=21 discordant_one=22
+k=10 A=2/1 b=1/10 discordant_two=5 discordant_one=17
+k=10 A=2/1 b=1/4 discordant_two=0 discordant_one=3
+k=10 A=2/1 b=1/2 discordant_two=0 discordant_one=0
+k=10 A=3/1 b_min_two=60000000/6060000000 b_min_one=363600000000000000/18363600000000000000
+k=10 A=3/1 b=0/1 discordant_two=1 discordant_one=1
+k=10 A=3/1 b=1/100 discordant_two=0 discordant_one=1
+k=10 A=3/1 b=1/10 discordant_two=0 discordant_one=0
+k=10 A=3/1 b=1/4 discordant_two=0 discordant_one=0
+k=10 A=3/1 b=1/2 discordant_two=0 discordant_one=0

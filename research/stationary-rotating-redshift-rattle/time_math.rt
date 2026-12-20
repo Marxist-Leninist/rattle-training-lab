@@ -1,0 +1,2 @@
+// Host module for independent AnTT theorems.
+pub fn theorem_marker() -> u64 { 0 }

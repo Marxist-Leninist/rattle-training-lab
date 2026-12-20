@@ -1,0 +1,36 @@
+use std::fs;
+fn main(){
+    let a:Vec<String>=std::env::args().collect();
+    assert!(a.len()==2);
+    let d=fs::read_to_string(&a[1]).unwrap();
+    let mut lines=d.lines();
+    assert!(lines.next().unwrap()=="CID\tzHEL\tzHELERR\tzCMB\tzCMBERR\tzHD\tzHDERR");
+    let mut cid:Vec<&str>=Vec::new();
+    let mut high_id:Vec<&str>=Vec::new();
+    let mut n=0; let mut n_both=0; let mut n_high=0;
+    let mut zmin=2000000000i64; let mut zmax=0i64; let mut zmax_name="";
+    for l in lines {
+        let f:Vec<&str>=l.split('\t').collect();
+        assert!(f.len()==7);
+        let vals:Vec<i64>=f[1..].iter().map(|s| s.parse::<i64>().unwrap()).collect();
+        assert!(vals[1]>=0 && vals[3]>=0 && vals[5]>=0);
+        cid.push(f[0]);
+        n+=1;
+        let zh=vals[0];
+        if zh<zmin { zmin=zh; }
+        if zh>zmax { zmax=zh; zmax_name=f[0]; }
+        if zh-5*vals[1]>0 && vals[2]-5*vals[3]>0 { n_both+=1; }
+        if zh-5*vals[1]>100000000 && vals[2]-5*vals[3]>100000000 {
+            n_high+=1; high_id.push(f[0]);
+        }
+    }
+    cid.sort_unstable(); high_id.sort_unstable();
+    let mut unique=0; let mut high_unique=0; let mut prev="";
+    for s in cid { if s!=prev { unique+=1; prev=s; } }
+    prev="";
+    for s in high_id { if s!=prev { high_unique+=1; prev=s; } }
+    assert!(n==1701 && unique==1543);
+    println!("light_curves={} unique_CID_strings={} min_heliocentric_z_e-9={} max_heliocentric_z_e-9={} max_CID={}",n,unique,zmin,zmax,zmax_name);
+    println!("heliocentric_and_CMB_z_minus_5_reported_err_positive_rows={}",n_both);
+    println!("heliocentric_and_CMB_z_minus_5_reported_err_gt_0.1_rows={} unique_CID={}",n_high,high_unique);
+}

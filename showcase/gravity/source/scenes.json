@@ -1,0 +1,32 @@
+[
+  {
+    "scene": 1,
+    "start_seconds": 0.0,
+    "end_seconds": 18.625
+  },
+  {
+    "scene": 2,
+    "start_seconds": 18.625,
+    "end_seconds": 41.833333333333336
+  },
+  {
+    "scene": 3,
+    "start_seconds": 41.833333333333336,
+    "end_seconds": 62.833333333333336
+  },
+  {
+    "scene": 4,
+    "start_seconds": 62.833333333333336,
+    "end_seconds": 77.91666666666667
+  },
+  {
+    "scene": 5,
+    "start_seconds": 77.91666666666667,
+    "end_seconds": 102.625
+  },
+  {
+    "scene": 6,
+    "start_seconds": 102.625,
+    "end_seconds": 120.58333333333333
+  }
+]

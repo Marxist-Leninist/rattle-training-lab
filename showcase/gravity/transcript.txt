@@ -1,0 +1,17 @@
+RATTLE GRAVITY LAB  What did we actually check?
+Can we distinguish a mathematical result from evidence about the universe? We used Rattle to check both kinds of claim, without confusing them. The proof checker verified an identity for weak gravity. The linearised field equation is unchanged by a gauge shift. This is not a theory of quantum gravity.
+
+OBSERVATIONS  Three screens. No unification.
+The empirical tool checks predictions against wave timing, differential free fall, and gravitational clock shift. Passing is compatibility with those screens, not proof of a theory. Rattle also read all 101 rows of the O4c release. The speed constraint comes from a separate event: GW170817 and its light signal.
+
+TIME AND CAUSALITY  Different ages, same reunion.
+In the ideal round trip at 0.8c, Earth ages 10 years. The traveller ages 6. Neither goes back in time. The Pantheon Plus redshifts contradict the original homogeneous Gödel universe with comoving sources. That prediction is zero redshift. Other spacetime geometries are not ruled out by this test.
+
+A FUTURE EXPERIMENT  What could rule a model out?
+A Bell fidelity above one half, caused only by gravity, would rule out a mediator limited to local operations and classical messages under the stated assumptions. The conditional bound is not an observation that spacetime is quantum.
+
+SUBLIGHT GEOMETRY  A steady shell is not a drive.
+The Fuchs shell solution has positive energy and a constant speed of 0.04c. The example mass is 2.37 Jupiter masses. It supplies no acceleration mechanism. A reflected light pulse has an ideal incident energy budget. An equal mass recoiler gives a different number: total final kinetic energy. Neither calculation says how to keep the shell geometry intact.
+
+OPTICAL ANALOGUE  Match a delay, not gravity.
+Over 20 metres, the chosen optical index adds about 0.674 nanoseconds. That reproduces a light travel delay, not gravitational time dilation, and it provides no thrust. The useful results are the exact limits and the observations that can test them.
