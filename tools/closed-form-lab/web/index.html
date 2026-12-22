@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NUotnwC3r3zG1xhuBdh6nQ0u7FB8ycPDCXSkjeW7nY4='; style-src 'sha256-yU4n8pscP/B/3wtwSp9hmgwhWuTOl0+EeheWxPu36Zc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2D6obcYVRMf5zBBAdCbHYKCikz9LY1vmtvylvm/2Jfw='; style-src 'sha256-yU4n8pscP/B/3wtwSp9hmgwhWuTOl0+EeheWxPu36Zc='; base-uri 'none'; form-action 'none'">
 <title>Closed-Form Lab · SG Rattle Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#10141e;--panel:#181f2d;--panel-2:#111925;--line:#343f53;--text:#eff3fb;--muted:#a9b7ce;--sky:#a9d2ff;--mint:#a5e5cd;--warn:#ffcb9d;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--text)}
@@ -163,6 +163,13 @@ function describe(p){
   }
   return 'f(n) = '+(terms.length?terms.join(''):'0');
 }
+function smallestHoldoutMismatch(points){
+  let best=null;
+  for(const pt of points)if(pt.pass===false && (!best || pt.n<best.n))best=pt;
+  if(!best)return null;
+  return {index:String(best.n),observed:fmt(best.y),predicted:fmt(best.pred),
+          residual:fmt(sub(best.y,best.pred)),scope:'supplied_holdouts_only'};
+}
 function compute(training,holdout){
   const a=parse(training,'Training'),b=parse(holdout,'Holdout');
   if(!a.length)throw new Error('Enter at least one training value.');
@@ -209,9 +216,9 @@ function run(){
       const names=['Constant','Arithmetic / linear','Quadratic'];
       el('fit').textContent=names[r.degree]+' candidate · '+x.a.length+' training '+(x.a.length===1?'point':'points');
       el('formula').textContent=describe(r.coeff);
-      const miss=x.holdout.find(pt=>!pt.pass);
+      const miss=smallestHoldoutMismatch(x.holdout);
       if(miss){
-        setVerdict('First counterexample: n = '+miss.n+'. Observed '+fmt(miss.y)+', candidate '+fmt(miss.pred)+'.','warn');
+        setVerdict('Smallest supplied counterexample: n = '+miss.index+'. Observed '+miss.observed+', candidate '+miss.predicted+'; difference '+miss.residual+'.','warn');
       }else if(!x.b.length){
         setVerdict('Fit only. Add holdout values to test it.','warn');
       }else{

@@ -43,3 +43,7 @@ The provided AnTT source and release certificate cover the normalized arithmetic
 ```
 
 The examples derive squares and then reject an altered observation, where (y(10)=101) conflicts with the derived 100.
+
+## Version 0.2.1: smallest supplied counterexample
+
+Fit results now identify the smallest numeric index among mismatching supplied holdouts, with exact observed value, prediction and signed residual (observed minus predicted). The GUI shows it and the MCP fit response adds `smallest_counterexample` (null when no supplied holdout disagrees). All original native rows retain input order; the CLI continues to return those exact rows. This is not an exhaustive search outside the supplied holdouts and it does not change proof status or supported arithmetic domains. Run `python3 tests/counterexample.py` after building the native CLI, with Node installed, for shared numeric-order, negative-index, large-integer and browser rational checks.

@@ -40,6 +40,18 @@ def rows(x, minimum):
     if any(not isinstance(r,list) or len(r)!=2 for r in x):
         raise ValueError("A row is [x, y].")
     return "".join(f"{num(a)}\t{num(b)}\n" for a,b in x)
+def smallest_holdout_mismatch(cases):
+    """Summarize native disagreements without changing or discarding their order."""
+    best = min((case for case in cases if case.get("matches") is False),
+               key=lambda case: int(case["x"]), default=None)
+    if best is None:
+        return None
+    return {"index": best["x"], "observed": best["expected"],
+            "predicted": best["prediction"],
+            "residual": str(int(best["expected"]) - int(best["prediction"])),
+            "scope": "supplied_holdouts_only"}
+
+
 def call_core(binary, name, args):
     if name=="closed_form_fit":
         keys(args,{"train","holdout"},{"max_degree"})
@@ -50,6 +62,8 @@ def call_core(binary, name, args):
             tr.write_text(learn,encoding="ascii")
             va.write_text(unseen,encoding="ascii")
             result=run(binary,["fit-json",str(tr),str(va),degree])
+        if result.get("status") in ("heldout_pass", "heldout_fail") and isinstance(result.get("cases"), list):
+            result["smallest_counterexample"] = smallest_holdout_mismatch(result["cases"])
         return result
     if name=="closed_form_affine":
         keys(args,{"a","b","y0","steps"})
@@ -84,7 +98,7 @@ def rpc(req,binary):
     if method=="initialize":
         v=params.get("protocolVersion","2025-03-26") if isinstance(params,dict) else "2025-03-26"
         if v not in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25"): v="2025-03-26"
-        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.2.0"}}}
+        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.2.1"}}}
     if method=="ping":return {**base,"result":{}}
     if method=="tools/list":return {**base,"result":{"tools":TOOLS}}
     if method=="tools/call":

@@ -7,4 +7,4 @@ def h(tag):
 csp=f"default-src 'none'; script-src 'sha256-{h(b'script')}'; style-src 'sha256-{h(b'style')}'; base-uri 'none'; form-action 'none'"
 text=re.sub(br'(http-equiv="Content-Security-Policy" content=")[^"]+(")',lambda m:m[1]+csp.encode()+m[2],text)
 file.write_bytes(text)
-Path(__file__).resolve().parent/'csp.txt'.write_text(csp+"; frame-ancestors 'none'\n")
+(Path(__file__).resolve().parent/'csp.txt').write_text(csp+"; frame-ancestors 'none'\n")
