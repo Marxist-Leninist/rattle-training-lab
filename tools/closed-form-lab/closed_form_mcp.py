@@ -77,7 +77,13 @@ def call_core(binary, name, args):
         with tempfile.TemporaryDirectory(prefix="closed-form-rule-") as td:
             q=Path(td)/"observations.tsv"
             q.write_text(ob,encoding="ascii")
-            return run(binary,["quadratic-check-json",num(args["y0"]),num(args["d0"]),num(args["c"]),str(q)])
+            result=run(binary,["quadratic-check-json",num(args["y0"]),num(args["d0"]),num(args["c"]),str(q)])
+        if result.get("status") in ("observations_match","recurrence_counterexample") and isinstance(result.get("cases"),list):
+            best=min((x for x in result["cases"] if x.get("matches") is False),key=lambda x:int(x["n"]),default=None)
+            result["smallest_counterexample"]=None if best is None else {
+                "index":best["n"],"observed":best["observed"],"predicted":best["predicted"],
+                "residual":str(int(best["observed"])-int(best["predicted"])),"scope":"supplied_observations_only"}
+        return result
     raise KeyError(name)
 def run(binary,arguments):
     p=subprocess.run([str(binary),*arguments],capture_output=True,text=True,timeout=4,
@@ -98,7 +104,7 @@ def rpc(req,binary):
     if method=="initialize":
         v=params.get("protocolVersion","2025-03-26") if isinstance(params,dict) else "2025-03-26"
         if v not in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25"): v="2025-03-26"
-        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.2.1"}}}
+        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.2.2"}}}
     if method=="ping":return {**base,"result":{}}
     if method=="tools/list":return {**base,"result":{"tools":TOOLS}}
     if method=="tools/call":

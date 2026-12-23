@@ -47,3 +47,15 @@ The examples derive squares and then reject an altered observation, where (y(10)
 ## Version 0.2.1: smallest supplied counterexample
 
 Fit results now identify the smallest numeric index among mismatching supplied holdouts, with exact observed value, prediction and signed residual (observed minus predicted). The GUI shows it and the MCP fit response adds `smallest_counterexample` (null when no supplied holdout disagrees). All original native rows retain input order; the CLI continues to return those exact rows. This is not an exhaustive search outside the supplied holdouts and it does not change proof status or supported arithmetic domains. Run `python3 tests/counterexample.py` after building the native CLI, with Node installed, for shared numeric-order, negative-index, large-integer and browser rational checks.
+
+## Version 0.2.2: check declared-rule observations locally
+
+The offline rule card now checks integer observations against the declared
+quadratic recurrence, without fitting them or sending them to a server.
+The native rule-check CLI remains unchanged. The MCP response and offline GUI
+both identify the smallest supplied numeric index that disagrees, including
+exact observed, predicted and signed residual decimal strings. Both keep
+`proof: false` for this observation comparison: agreement is consistency,
+not proof that an external sequence obeys the rule. All observations retain
+their supplied order. The shared domain is 1–128 unique indices 0–10,000
+and signed values (including declared parameters) of at most 30 decimal digits.

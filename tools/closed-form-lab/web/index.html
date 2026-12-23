@@ -97,6 +97,16 @@ thead{position:sticky;top:0;background:var(--panel)}tbody tr[data-miss="true"]{c
     <li><strong>Conclusion.</strong> Both formulas agree with the declared rule on the stated integer domain. The consecutive product <code>n(n−1)</code> is even, so the division is exact.</li>
    </ol>
   </div>
+  <fieldset>
+   <legend>Check observations against the declared rule</legend>
+   <label for="rule-observations">One integer index and observed value per line (comma or whitespace separated).</label>
+   <textarea id="rule-observations" rows="5" maxlength="9000" spellcheck="false" aria-describedby="rule-observation-note">10, 45
+2, 2
+0, 0</textarea>
+   <p id="rule-observation-note" class="muted-text">Uses the declared y₀, d₀, c and integer indices 0 to 10,000. Up to 128 rows; each value at most 30 decimal digits. This local test does not infer or prove the rule.</p>
+   <button type="button" id="rule-check-observations">Check observations</button>
+   <p id="rule-observation-result" role="status" aria-live="polite"></p>
+  </fieldset>
   <p id="rule-receipt" class="note">This is displayed algebra, not a machine-checked receipt for your inputs. It does not prove that any external sequence follows the declared recurrence.</p>
   <details class="proof-receipt">
    <summary>What AnTT checked separately</summary>
@@ -282,6 +292,39 @@ function showRule(){
     el('rule-result').hidden=false;
   }catch(err){el('rule-error').textContent=err.message;}
 }
+function checkRuleObservations(values,raw){
+  const dec=s=>{if(!/^[+-]?\d{1,30}$/.test(s.trim()))throw new Error('Use signed decimal integers of at most 30 digits.');return BigInt(s.trim());};
+  const [y,d,c]=values.map(dec);
+  const lines=raw.split(/\r?\n/).filter(x=>x.trim());
+  if(!lines.length||lines.length>128)throw new Error('Enter 1 to 128 observations.');
+  const seen=new Set();let matches=0;const cases=[];
+  for(const line of lines){
+    const cells=line.trim().split(/(?:\s*,\s*|\s+)/);
+    if(cells.length!==2)throw new Error('Each observation must contain one index and one value.');
+    const n=dec(cells[0]),observed=dec(cells[1]);
+    if(n<0n||n>10000n||seen.has(n))throw new Error('Use unique integer indices between 0 and 10,000.');
+    seen.add(n);
+    const predicted=y+n*d+c*(n*(n-1n)/2n),match=observed===predicted;
+    if(match)matches++;
+    cases.push({n:String(n),observed:String(observed),predicted:String(predicted),matches:match});
+  }
+  let best=null;
+  for(const x of cases)if(!x.matches&&(!best||BigInt(x.n)<BigInt(best.n)))best=x;
+  return {schema:'rattle.closed_form.v1',status:matches===cases.length?'observations_match':'recurrence_counterexample',
+    proof:false,checked:cases.length,matches,cases,smallest_counterexample:best?{index:best.n,observed:best.observed,predicted:best.predicted,residual:String(BigInt(best.observed)-BigInt(best.predicted)),scope:'supplied_observations_only'}:null};
+}
+function showRuleObservations(){
+ const target=el('rule-observation-result');target.textContent='';
+ try{
+  const r=checkRuleObservations(['rule-y0','rule-d0','rule-c'].map(id=>el(id).value),el('rule-observations').value);
+  const x=r.smallest_counterexample;
+  target.textContent=r.matches+' of '+r.checked+' supplied observations agree. '+(x?
+    'Smallest supplied counterexample: n = '+x.index+'. Observed '+x.observed+', predicted '+x.predicted+', residual '+x.residual+'.':
+    'No supplied counterexample. This is consistency only, not proof of an external sequence.');
+ }catch(err){target.textContent=err.message;}
+}
+el('rule-check-observations').addEventListener('click',showRuleObservations);
+for(const id of ['rule-y0','rule-d0','rule-c','rule-observations'])el(id).addEventListener('input',()=>{el('rule-observation-result').textContent='Inputs changed. Check observations to update.';});
 el('rule-lab').addEventListener('submit',ev=>{ev.preventDefault();showRule();});
 for(const id of ruleIds)el(id).addEventListener('input',clearRule);
 </script>
