@@ -20,6 +20,7 @@ ANN = {"readOnlyHint":True,"destructiveHint":False,"idempotentHint":True,"openWo
 TOOLS = [
     {"name":"closed_form_quadratic","description":"Check the closed form from declared constant second difference y[n+1]=y[n]+d[n], d[n+1]=d[n]+c. Report scope of the checked bounded arithmetic lemmas separately from finite evidence.","inputSchema":{"type":"object","required":["y0","d0","c","steps"],"additionalProperties":False,"properties":{"y0":INT,"d0":INT,"c":INT,"steps":{"type":"integer","minimum":0,"maximum":10000}}},"annotations":ANN},
     {"name":"closed_form_check_quadratic_rule","description":"Check observations against an explicitly declared constant second difference. Matching observations are not proof that the sequence follows the rule.","inputSchema":{"type":"object","required":["y0","d0","c","observations"],"additionalProperties":False,"properties":{"y0":INT,"d0":INT,"c":INT,"observations":ROWS}},"annotations":ANN},
+    {"name":"closed_form_ambiguity","description":"Construct a distinct polynomial agreeing on every supplied observation but disagreeing at an unobserved index. This is a finite-data ambiguity witness, not a proof that either describes an unknown sequence.","inputSchema":{"type":"object","required":["y0","d0","c","observations"],"additionalProperties":False,"properties":{"y0":INT,"d0":INT,"c":INT,"observations":ROWS}},"annotations":ANN},
     {"name":"closed_form_fit","description":"Fit a Newton polynomial to equally spaced integer training points and check separate holdouts. Decimal strings preserve exact values. Passing a holdout is not proof.","inputSchema":{"type":"object","required":["train","holdout"],"additionalProperties":False,"properties":{"train":ROWS,"holdout":ROWS,"max_degree":{"type":"integer","minimum":0,"maximum":8}}},"annotations":ANN},
     {"name":"closed_form_affine","description":"Check the exact formula for y[k+1]=a*y[k]+b. For a bounded nonnegative arithmetic progression, report the separate checked base/step certificate and its scope. Other checks are finite only.","inputSchema":{"type":"object","required":["a","b","y0","steps"],"additionalProperties":False,"properties":{"a":INT,"b":INT,"y0":INT,"steps":{"type":"integer","minimum":0,"maximum":10000}}},"annotations":ANN},
 ]
@@ -52,6 +53,25 @@ def smallest_holdout_mismatch(cases):
             "scope": "supplied_holdouts_only"}
 
 
+def ambiguity_witness(result, y0, d0, c):
+    """Construct distinct polynomial agreeing on every supplied matching point."""
+    if result.get("status") != "observations_match":
+        return {"status":"rule_conflicts_with_observations","proof":False,"witness":None}
+    factors=sorted(int(x["n"]) for x in result["cases"])
+    if not factors or len(factors)>MAX_ROWS or len(set(factors))!=len(factors):
+        raise ValueError("Invalid observation set.")
+    seen=set(factors)
+    n=next(i for i in range(len(factors)+1) if i not in seen)
+    q=int(y0)+n*int(d0)+int(c)*n*(n-1)//2
+    p=1
+    for i in factors:p*=n-i
+    if p==0:raise ValueError("Invalid witness.")
+    return {"status":"finite_observations_underdetermine_rule","proof":False,"witness":{
+      "index":str(n),"declared_prediction":str(q),"alternative_prediction":str(q+p),
+      "difference":str(p),"zero_factors":[str(i) for i in factors],
+      "alternative_formula":"declared(n)+product(n-i for i in zero_factors)",
+      "scope":"polynomial_alternative_agrees_on_supplied_observations_only"}}
+
 def call_core(binary, name, args):
     if name=="closed_form_fit":
         keys(args,{"train","holdout"},{"max_degree"})
@@ -71,6 +91,18 @@ def call_core(binary, name, args):
     if name=="closed_form_quadratic":
         keys(args,{"y0","d0","c","steps"})
         return run(binary,["quadratic-json",num(args["y0"]),num(args["d0"]),num(args["c"]),small(args["steps"],0,10000)])
+    if name=="closed_form_ambiguity":
+        keys(args,{"y0","d0","c","observations"})
+        r=call_core(binary,"closed_form_check_quadratic_rule",args)
+        if r.get("status") not in ("observations_match","recurrence_counterexample"):
+            return r
+        a=ambiguity_witness(r,args["y0"],args["d0"],args["c"])
+        if a["witness"] is not None:
+            n=int(a["witness"]["index"])
+            probe=call_core(binary,"closed_form_check_quadratic_rule",{**args,"observations":[[n,0]]})
+            if len(probe.get("cases",[]))!=1 or probe["cases"][0]["predicted"]!=a["witness"]["declared_prediction"]:
+                raise ValueError("Native witness prediction differs.")
+        return a
     if name=="closed_form_check_quadratic_rule":
         keys(args,{"y0","d0","c","observations"})
         ob=rows(args["observations"],1)
@@ -104,7 +136,7 @@ def rpc(req,binary):
     if method=="initialize":
         v=params.get("protocolVersion","2025-03-26") if isinstance(params,dict) else "2025-03-26"
         if v not in ("2024-11-05","2025-03-26","2025-06-18","2025-11-25"): v="2025-03-26"
-        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.2.2"}}}
+        return {**base,"result":{"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"closed-form-lab","version":"0.2.3"}}}
     if method=="ping":return {**base,"result":{}}
     if method=="tools/list":return {**base,"result":{"tools":TOOLS}}
     if method=="tools/call":

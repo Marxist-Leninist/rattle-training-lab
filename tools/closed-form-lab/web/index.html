@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2D6obcYVRMf5zBBAdCbHYKCikz9LY1vmtvylvm/2Jfw='; style-src 'sha256-yU4n8pscP/B/3wtwSp9hmgwhWuTOl0+EeheWxPu36Zc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VTAy5r948MbNQPkj1ETmwe/hBI2KvXE2mwyd+CvWIlg='; style-src 'sha256-yU4n8pscP/B/3wtwSp9hmgwhWuTOl0+EeheWxPu36Zc='; base-uri 'none'; form-action 'none'">
 <title>Closed-Form Lab · SG Rattle Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#10141e;--panel:#181f2d;--panel-2:#111925;--line:#343f53;--text:#eff3fb;--muted:#a9b7ce;--sky:#a9d2ff;--mint:#a5e5cd;--warn:#ffcb9d;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--text)}
@@ -313,6 +313,15 @@ function checkRuleObservations(values,raw){
   return {schema:'rattle.closed_form.v1',status:matches===cases.length?'observations_match':'recurrence_counterexample',
     proof:false,checked:cases.length,matches,cases,smallest_counterexample:best?{index:best.n,observed:best.observed,predicted:best.predicted,residual:String(BigInt(best.observed)-BigInt(best.predicted)),scope:'supplied_observations_only'}:null};
 }
+function ambiguityWitness(result,values){
+ if(result.status!=='observations_match')return {status:'rule_conflicts_with_observations',proof:false,witness:null};
+ const factors=result.cases.map(x=>BigInt(x.n)).sort((a,b)=>a<b?-1:a>b?1:0);
+ const seen=new Set(factors);if(!factors.length||factors.length>128||seen.size!==factors.length)throw Error('Invalid observation set.');
+ let n=0n;while(seen.has(n))n++;
+ const [y,d,c]=values.map(x=>BigInt(x.trim()));const q=y+n*d+c*(n*(n-1n)/2n);
+ let p=1n;for(const i of factors)p*=n-i;if(!p)throw Error('Invalid witness.');
+ return {status:'finite_observations_underdetermine_rule',proof:false,witness:{index:String(n),declared_prediction:String(q),alternative_prediction:String(q+p),difference:String(p),zero_factors:factors.map(String),alternative_formula:'declared(n)+product(n-i for i in zero_factors)',scope:'polynomial_alternative_agrees_on_supplied_observations_only'}};
+}
 function showRuleObservations(){
  const target=el('rule-observation-result');target.textContent='';
  try{
@@ -321,6 +330,10 @@ function showRuleObservations(){
   target.textContent=r.matches+' of '+r.checked+' supplied observations agree. '+(x?
     'Smallest supplied counterexample: n = '+x.index+'. Observed '+x.observed+', predicted '+x.predicted+', residual '+x.residual+'.':
     'No supplied counterexample. This is consistency only, not proof of an external sequence.');
+  if(!x){
+   const a=ambiguityWitness(r,['rule-y0','rule-d0','rule-c'].map(id=>el(id).value)).witness;
+   target.textContent+=' A distinct polynomial also matches every supplied observation: add the product of (n − observed index) over all supplied indices. At n = '+a.index+', the declared rule gives '+a.declared_prediction+' but the alternative gives '+a.alternative_prediction+'.';
+  }
  }catch(err){target.textContent=err.message;}
 }
 el('rule-check-observations').addEventListener('click',showRuleObservations);

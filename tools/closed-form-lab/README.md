@@ -59,3 +59,22 @@ exact observed, predicted and signed residual decimal strings. Both keep
 not proof that an external sequence obeys the rule. All observations retain
 their supplied order. The shared domain is 1–128 unique indices 0–10,000
 and signed values (including declared parameters) of at most 30 decimal digits.
+
+## Version 0.2.3: finite-observation ambiguity witness
+
+When all supplied observations match the declared quadratic, the new
+`closed_form_ambiguity` MCP operation and the offline observation card construct
+a distinct polynomial (Q(n)+\prod_i(n-i)), where the indices are exactly the
+supplied unique observation indices. The added term is zero at every observed
+index and nonzero at the smallest nonnegative unobserved index. Both predicted
+values and their difference are exact decimal integers. If a supplied observation
+contradicts the declared rule, no matching-data witness is returned.
+
+This is a concrete mathematical explanation of finite-data underdetermination,
+not evidence either polynomial governs an unknown sequence. The native Rattle
+CLI remains unchanged: it checks the declared observations and independently
+predicts the witness index; the finite product and alternative prediction are
+computed with exact Python/JavaScript integer arithmetic, not a new AnTT theorem
+or a proof of the parser. All existing proof flags and input limits remain.
+Run `python3 tests/ambiguity.py` after building the native binary; Node is used
+for the offline GUI arithmetic parity check.

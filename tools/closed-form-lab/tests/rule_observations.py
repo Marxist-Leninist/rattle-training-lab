@@ -44,7 +44,7 @@ for v,r in bad:
     except ValueError:pass
     assert browser(v,r)=={"rejected":True}
 wire=m.rpc({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}},binary)
-assert wire["result"]["serverInfo"]["version"]=="0.2.2"
+assert wire["result"]["serverInfo"]["version"]=="0.2.3"
 wire=m.rpc({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"closed_form_check_quadratic_rule","arguments":{"y0":0,"d0":1,"c":2,"observations":[[10,101],[2,5],[0,0]]}}},binary)
 assert json.loads(wire["result"]["content"][0]["text"])==oracle(cases[0][0],cases[0][1])
 print(json.dumps(dict(valid_cases=len(cases),observation_rows=total,negative_cases=len(bad),wire=True,proof=False,parity="native, MCP, offline JS and iterative oracle")))
